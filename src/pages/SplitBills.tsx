@@ -228,10 +228,10 @@ export function SplitBills() {
                   <div className="text-right flex items-center gap-2">
                     <div>
                       <div className="font-bold">
-                        ₹<BlurAmount amount={bill.total_amount} />
+                        ₹<BlurAmount value={bill.total_amount} />
                       </div>
                       <div className="text-xs text-emerald-600 dark:text-emerald-400">
-                        You paid: ₹<BlurAmount amount={bill.my_share} />
+                        You paid: ₹<BlurAmount value={bill.my_share} />
                       </div>
                     </div>
                     <button onClick={(e) => deleteBill(bill.id, e)} className="p-2 text-red-500 rounded-full hover:bg-red-50 dark:hover:bg-red-500/10">
@@ -257,7 +257,7 @@ export function SplitBills() {
                             <span className="text-sm font-medium">{p.name} {p.is_me && "(You)"}</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="text-sm font-semibold">₹<BlurAmount amount={p.share} /></span>
+                            <span className="text-sm font-semibold">₹<BlurAmount value={p.share} /></span>
                             <button
                               onClick={(e) => { e.stopPropagation(); togglePaid(bill.id, idx); }}
                               className={`flex h-6 w-6 items-center justify-center rounded-full transition-colors ${
