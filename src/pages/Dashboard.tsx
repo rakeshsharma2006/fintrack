@@ -10,6 +10,7 @@ import { AddExpenseModal } from "../components/dashboard/AddExpenseModal";
 import { HealthScoreGauge } from "../components/analytics/HealthScoreGauge";
 import { ReminderBanners } from "../components/dashboard/ReminderBanners";
 import { Skeleton } from "../components/ui/Skeleton";
+import { TipsPanel } from "../components/insights/TipsPanel";
 
 // A small component for animated numbers
 function CountUpNumber({ value, currency }: { value: number; currency: string }) {
@@ -86,7 +87,7 @@ export function Dashboard() {
   const isLoading = transactions === undefined || budgets === undefined;
 
   return (
-    <div className="flex-1 overflow-y-auto px-4 py-6 bg-zinc-950 pb-safe-offset-24">
+    <div className="flex-1 overflow-y-auto bg-zinc-50 px-4 py-6 pb-safe-offset-24 dark:bg-zinc-950">
       {/* Reminders Stack */}
       <ReminderBanners />
 
@@ -97,7 +98,7 @@ export function Dashboard() {
             <Skeleton className="h-24 rounded-3xl" />
             <Skeleton className="h-24 rounded-3xl" />
           </div>
-          <div className="mb-6 rounded-2xl border border-zinc-800/50 bg-zinc-900/60 p-4">
+          <div className="mb-6 rounded-2xl border border-zinc-200/80 bg-white/90 p-4 dark:border-zinc-800/50 dark:bg-zinc-900/60">
             <Skeleton className="mb-4 h-4 w-28" />
             <div className="flex flex-col items-center">
               <Skeleton className="h-28 w-48 rounded-[999px]" />
@@ -119,9 +120,9 @@ export function Dashboard() {
               </h2>
             </div>
 
-            <div className="col-span-1 rounded-3xl bg-zinc-900 border border-zinc-800 p-5">
-              <p className="text-zinc-400 text-xs font-medium mb-1">Spent (This Month)</p>
-              <h3 className="text-lg font-bold text-white">
+            <div className="col-span-1 rounded-3xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+              <p className="mb-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">Spent (This Month)</p>
+              <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
                 <CountUpNumber value={stats.spentThisMonth} currency={currentCurrency} />
               </h3>
             </div>
@@ -140,7 +141,7 @@ export function Dashboard() {
 
       {/* Recent Transactions Section */}
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-lg font-bold text-white tracking-tight">Recent</h3>
+        <h3 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-white">Recent</h3>
       <motion.button
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.96 }}
@@ -154,7 +155,7 @@ export function Dashboard() {
       {isLoading ? (
         <div className="space-y-3 pb-24">
           {[0, 1, 2, 3].map((item) => (
-            <div key={item} className="flex items-center gap-3 rounded-2xl border border-zinc-800/50 bg-zinc-900 p-4">
+            <div key={item} className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800/50 dark:bg-zinc-900">
               <Skeleton className="h-12 w-12 rounded-xl" />
               <div className="flex-1">
                 <Skeleton className="h-4 w-24" />
@@ -167,6 +168,11 @@ export function Dashboard() {
       ) : (
         <TransactionList transactions={recentTransactions} />
       )}
+
+      <div className="mb-4 mt-6">
+        <h3 className="mb-3 text-lg font-bold tracking-tight text-zinc-900 dark:text-white">Tips for You</h3>
+        <TipsPanel count={3} />
+      </div>
 
       {/* Widgets */}
       <QuickAddWidget />

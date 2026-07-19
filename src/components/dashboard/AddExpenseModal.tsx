@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Check, Spinner } from "@phosphor-icons/react";
+import { X, Check, Spinner, Microphone } from "@phosphor-icons/react";
 import { transactionService } from "../../services/transactionService";
 import { useToast } from "../ui/ToastProvider";
+import { db } from "../../lib/db";
+import { useExpenseDraftStore } from "../../store/expenseDraftStore";
+import { useVoiceInput } from "../../hooks/useVoiceInput";
+import { parseVoiceInput } from "../../services/voiceParseService";
 
 interface AddExpenseModalProps {
   isOpen: boolean;
@@ -14,14 +18,64 @@ const CURRENCIES = ["INR", "USD", "EUR", "GBP"];
 
 export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
   const { toast } = useToast();
+  const amountInputRef = useRef<HTMLInputElement>(null);
+  const { lastCategory, setLastCategory } = useExpenseDraftStore();
   const [amount, setAmount] = useState("");
   const [type, setType] = useState<"INCOME" | "EXPENSE">("EXPENSE");
-  const [category, setCategory] = useState("Food");
+  const [category, setCategory] = useState(CATEGORIES[0]);
   const [currency, setCurrency] = useState("INR");
   const [notes, setNotes] = useState("");
+  const [showNotes, setShowNotes] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  // simple date string for input type="date"
   const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const { isListening, transcript, startListening, isVoiceSupported, setTranscript } = useVoiceInput();
+
+  useEffect(() => {
+    if (transcript && !isListening) {
+      const { amount: parsedAmount, category: parsedCategory } = parseVoiceInput(transcript);
+      if (parsedAmount) {
+        setAmount(parsedAmount.toString());
+      }
+      if (parsedCategory) {
+        setCategory(parsedCategory);
+      }
+      if (!parsedAmount && !parsedCategory) {
+        toast("Couldn't detect amount, please enter manually");
+      }
+    }
+  }, [transcript, isListening, toast]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setTranscript("");
+      return;
+    }
+
+    setDate(new Date().toISOString().split("T")[0]);
+    setNotes("");
+    setShowNotes(false);
+
+    const timer = window.setTimeout(() => {
+      amountInputRef.current?.focus();
+      amountInputRef.current?.select();
+    }, 120);
+
+    if (lastCategory) {
+      setCategory(lastCategory);
+      return () => window.clearTimeout(timer);
+    }
+
+    void db.transactions
+      .orderBy("timestamp")
+      .reverse()
+      .filter((tx) => !tx.is_deleted)
+      .first()
+      .then((tx) => {
+        if (tx?.category) setCategory(tx.category);
+      });
+
+    return () => window.clearTimeout(timer);
+  }, [isOpen, lastCategory]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,6 +97,7 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
 
       setAmount("");
       setNotes("");
+      setLastCategory(category);
       toast(type === "INCOME" ? "Income added" : "Transaction added");
       onClose();
     } catch {
@@ -60,18 +115,18 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: "100%" }}
           transition={{ type: "spring", damping: 25, stiffness: 200 }}
-          className="fixed inset-0 z-50 bg-zinc-950 flex flex-col"
+          className="fixed inset-0 z-50 flex flex-col bg-white dark:bg-zinc-950"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-4 border-b border-zinc-800">
+          <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
             <button
               onClick={onClose}
               disabled={isSaving}
-              className="w-10 h-10 flex items-center justify-center rounded-full bg-zinc-900 text-zinc-400"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400"
             >
               <X size={20} weight="bold" />
             </button>
-            <h2 className="text-lg font-semibold text-white">New Transaction</h2>
+            <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">New Transaction</h2>
             <div className="w-10" /> {/* Spacer */}
           </div>
 
@@ -84,28 +139,46 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="bg-transparent text-zinc-400 text-xl font-medium outline-none appearance-none"
+                  className="appearance-none bg-transparent text-xl font-medium text-zinc-500 outline-none dark:text-zinc-400"
                 >
                   {CURRENCIES.map((c) => (
-                    <option key={c} value={c} className="bg-zinc-900 text-white">
+                    <option key={c} value={c} className="bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white">
                       {c}
                     </option>
                   ))}
                 </select>
                 <input
+                  ref={amountInputRef}
                   type="number"
                   step="0.01"
+                  inputMode="decimal"
                   placeholder="0.00"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="bg-transparent text-5xl font-bold text-white outline-none w-[180px] text-center"
+                  className="w-[180px] bg-transparent text-center text-5xl font-bold text-zinc-900 outline-none dark:text-white"
                   required
                 />
               </div>
+              {isVoiceSupported && (
+                <div className="mt-4 flex flex-col items-center">
+                  <motion.button
+                    type="button"
+                    animate={isListening ? { scale: [1, 1.2, 1] } : {}}
+                    transition={{ repeat: isListening ? Infinity : 0, duration: 1 }}
+                    onClick={startListening}
+                    className={`p-3 rounded-full ${isListening ? "bg-red-500/20 text-red-500" : "bg-zinc-100 text-zinc-400 dark:bg-zinc-900"} hover:text-emerald-500 transition-colors`}
+                    title="Voice Input"
+                  >
+                    <Microphone size={24} weight={isListening ? "fill" : "regular"} />
+                  </motion.button>
+                  {isListening && <div className="text-xs text-red-500 mt-2 font-medium">Listening...</div>}
+                  {transcript && <div className="text-xs text-zinc-400 italic mt-2">Heard: "{transcript}"</div>}
+                </div>
+              )}
             </div>
 
             {/* Type Toggle */}
-            <div className="flex bg-zinc-900 p-1 rounded-xl">
+            <div className="flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
               <button
                 type="button"
                 onClick={() => setType("EXPENSE")}
@@ -130,47 +203,48 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
 
             {/* Category */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-zinc-500 uppercase tracking-wider pl-1">
+              <label className="pl-1 text-xs font-medium uppercase tracking-wider text-zinc-500">
                 Category
               </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-zinc-900 border border-zinc-800 text-white rounded-xl px-4 py-3.5 outline-none focus:border-emerald-500/50 appearance-none"
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Date */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-zinc-500 uppercase tracking-wider pl-1">
-                Date
-              </label>
-              <input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-zinc-900 border border-zinc-800 text-white rounded-xl px-4 py-3.5 outline-none focus:border-emerald-500/50 block"
-              />
+              <div className="flex items-center gap-3">
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full appearance-none rounded-xl border border-zinc-200 bg-white px-4 py-3.5 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                >
+                  {CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="w-[148px] rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                />
+              </div>
             </div>
 
             {/* Notes */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-zinc-500 uppercase tracking-wider pl-1">
-                Notes
-              </label>
-              <textarea
+            {!showNotes ? (
+              <button
+                type="button"
+                onClick={() => setShowNotes(true)}
+                className="w-fit text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-700 dark:hover:text-zinc-300"
+              >
+                + Add note
+              </button>
+            ) : (
+              <input
+                type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Optional description"
-                className="w-full bg-zinc-900 border border-zinc-800 text-white rounded-xl px-4 py-3.5 outline-none focus:border-emerald-500/50 min-h-[100px] resize-none"
+                placeholder="Optional note"
+                className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3.5 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
               />
-            </div>
+            )}
 
             {/* Submit */}
             <motion.button

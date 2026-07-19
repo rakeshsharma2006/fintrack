@@ -60,7 +60,7 @@ export function RecurringPage() {
   return (
     <div className="flex-1 overflow-y-auto px-4 py-6 pb-safe-offset-24">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-white tracking-tight">Recurring</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Recurring</h2>
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.96 }}
@@ -75,9 +75,9 @@ export function RecurringPage() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 mb-6"
+          className="mb-6 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
         >
-          <h3 className="text-white font-semibold mb-4">Add Recurring Expense</h3>
+          <h3 className="mb-4 font-semibold text-zinc-900 dark:text-white">Add Recurring Expense</h3>
 
           <div className="space-y-4">
             <div>
@@ -87,7 +87,7 @@ export function RecurringPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Netflix"
-                className="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 mt-1 outline-none focus:border-emerald-500/50"
+                className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
@@ -99,7 +99,7 @@ export function RecurringPage() {
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 mt-1 outline-none focus:border-emerald-500/50"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
                 />
               </div>
               <div className="flex-1">
@@ -107,7 +107,7 @@ export function RecurringPage() {
                 <select
                   value={dueDay}
                   onChange={(e) => setDueDay(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 mt-1 outline-none focus:border-emerald-500/50"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
                 >
                   {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
                     <option key={d} value={d}>
@@ -160,7 +160,7 @@ export function RecurringPage() {
       <div className="flex flex-col gap-3 pb-24">
         {recurringItems === undefined ? (
           Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="rounded-2xl border border-zinc-800/50 bg-zinc-900 p-4">
+            <div key={index} className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800/50 dark:bg-zinc-900">
               <div className="flex items-center gap-3">
                 <Skeleton className="h-10 w-10 rounded-xl" />
                 <div className="flex-1">
@@ -209,7 +209,7 @@ export function RecurringPage() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-                  className="relative rounded-2xl bg-zinc-900 border border-zinc-800/50 overflow-hidden"
+                  className="relative overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800/50 dark:bg-zinc-900"
                 >
                   {/* Delete Background */}
                   <div className="absolute inset-0 bg-red-500/20 flex items-center justify-end px-6 z-0">
@@ -227,7 +227,7 @@ export function RecurringPage() {
                         deleteRecurring(item.id);
                       }
                     }}
-                    className="relative z-10 p-4 bg-zinc-900 rounded-2xl cursor-grab active:cursor-grabbing"
+                    className="relative z-10 cursor-grab rounded-2xl bg-white p-4 active:cursor-grabbing dark:bg-zinc-900"
                   >
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-3">
@@ -235,7 +235,7 @@ export function RecurringPage() {
                           <CategoryIcon category={item.category} size={20} className="text-zinc-300" />
                         </div>
                         <div>
-                          <h4 className="font-semibold text-white">
+                          <h4 className="font-semibold text-zinc-900 dark:text-white">
                             {item.name.replace(/\p{Emoji}/gu, "").trim() || item.name}
                           </h4>
                           <p className="text-xs text-zinc-500">{item.category}</p>
@@ -254,7 +254,7 @@ export function RecurringPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between mt-2 pt-3 border-t border-zinc-800/50">
+                    <div className="mt-2 flex items-center justify-between border-t border-zinc-200/80 pt-3 dark:border-zinc-800/50">
                       <div className="text-xs text-zinc-400">
                         Due: <span className="text-zinc-200">{item.due_day} of month</span>
                       </div>

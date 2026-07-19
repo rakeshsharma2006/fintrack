@@ -19,10 +19,12 @@ import {
   GearSix,
   Lock,
   Palette,
+  Moon,
   ShieldCheck,
   SignIn,
   SignOut,
   Spinner,
+  Sun,
   Upload,
   Warning,
   WarningCircle,
@@ -41,6 +43,8 @@ import { SETTING_KEYS } from "../types";
 import type { Transaction } from "../types";
 import { MotionSwitch } from "../components/ui/MotionSwitch";
 import { useToast } from "../components/ui/ToastProvider";
+import { useThemeStore } from "../store/themeStore";
+import { TipsPanel } from "../components/insights/TipsPanel";
 
 interface SettingsRowProps {
   icon: React.ElementType;
@@ -50,6 +54,7 @@ interface SettingsRowProps {
   iconColor?: string;
   id: string;
   onClick?: () => void;
+  trailing?: React.ReactNode;
 }
 
 function SettingsRow({
@@ -60,23 +65,24 @@ function SettingsRow({
   iconColor = "text-zinc-400",
   id,
   onClick,
+  trailing,
 }: SettingsRowProps) {
   return (
     <motion.button
       id={id}
       onClick={onClick}
       whileTap={{ scale: 0.98 }}
-      className="w-full rounded-2xl bg-zinc-900 px-4 py-3.5 text-left transition-colors hover:bg-zinc-800"
+      className="w-full rounded-2xl bg-white px-4 py-3.5 text-left transition-colors hover:bg-zinc-50 dark:bg-zinc-900 dark:hover:bg-zinc-800"
     >
       <div className="flex items-center gap-4">
         <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${iconBg} ${iconColor}`}>
           <Icon size={18} weight="duotone" />
         </div>
         <div className="flex-1">
-          <p className="text-sm font-medium text-white">{label}</p>
+          <p className="text-sm font-medium text-zinc-900 dark:text-white">{label}</p>
           {value && <p className="text-xs text-zinc-500">{value}</p>}
         </div>
-        <Icon size={16} weight="regular" className="text-zinc-600" />
+        {trailing ?? <Icon size={16} weight="regular" className="text-zinc-400 dark:text-zinc-600" />}
       </div>
     </motion.button>
   );
@@ -86,6 +92,7 @@ export function Settings() {
   const { toast } = useToast();
   const { notificationsEnabled, setNotificationsEnabled } = useReminderStore();
   const { syncStatus, lastSyncedAt } = useSyncStore();
+  const { theme, toggleTheme } = useThemeStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -434,7 +441,7 @@ export function Settings() {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
         <div className="mb-4 flex items-center gap-3">
           <GearSix size={20} weight="duotone" className="text-zinc-400" />
-          <h2 className="text-lg font-bold text-white">Settings</h2>
+          <h2 className="text-lg font-bold text-zinc-900 dark:text-white">Settings</h2>
         </div>
 
         <div className="space-y-2">
@@ -465,9 +472,37 @@ export function Settings() {
             id="settings-theme"
             icon={Palette}
             label="Theme"
-            value="Dark (default)"
+            value={theme === "dark" ? "Dark" : "Light"}
             iconBg="bg-purple-500/15"
             iconColor="text-purple-400"
+            onClick={() => {
+              void toggleTheme();
+            }}
+            trailing={
+              <div
+                className="flex items-center gap-3"
+                onClick={(event) => {
+                  event.stopPropagation();
+                }}
+              >
+                <motion.div
+                  key={theme}
+                  initial={{ opacity: 0, rotate: -45, scale: 0.8 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  transition={{ duration: 0.18 }}
+                  className="text-amber-500 dark:text-sky-400"
+                >
+                  {theme === "dark" ? <Moon size={18} weight="fill" /> : <Sun size={18} weight="fill" />}
+                </motion.div>
+                <MotionSwitch
+                  checked={theme === "dark"}
+                  onCheckedChange={() => {
+                    void toggleTheme();
+                  }}
+                  ariaLabel={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                />
+              </div>
+            }
           />
           <SettingsRow
             id="settings-notifications"
@@ -484,23 +519,23 @@ export function Settings() {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 }}>
         <div className="mb-4 mt-8 flex items-center gap-3">
           <Database size={20} weight="duotone" className="text-zinc-400" />
-          <h2 className="text-lg font-bold text-white">Backup & Restore</h2>
+          <h2 className="text-lg font-bold text-zinc-900 dark:text-white">Backup & Restore</h2>
         </div>
 
-        <div className="mb-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
-          <h3 className="mb-1 text-sm font-semibold text-white">Export Data</h3>
+        <div className="mb-4 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <h3 className="mb-1 text-sm font-semibold text-zinc-900 dark:text-white">Export Data</h3>
           <p className="mb-4 text-xs text-zinc-500">Download your data to keep a backup or analyze it elsewhere.</p>
           <div className="flex gap-3">
             <button
               onClick={() => exportBackup("json")}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-zinc-800 py-2.5 text-xs font-medium text-white transition-colors hover:bg-zinc-700"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-zinc-100 py-2.5 text-xs font-medium text-zinc-900 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700"
             >
               <FileText size={16} weight="duotone" className="text-emerald-400" />
               Export JSON
             </button>
             <button
               onClick={() => exportBackup("csv")}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-zinc-800 py-2.5 text-xs font-medium text-white transition-colors hover:bg-zinc-700"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-zinc-100 py-2.5 text-xs font-medium text-zinc-900 transition-colors hover:bg-zinc-200 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700"
             >
               <FileCsv size={16} weight="duotone" className="text-blue-400" />
               Export CSV
@@ -705,6 +740,14 @@ export function Settings() {
             Clear All Data
           </button>
         </div>
+      </motion.div>
+
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.24 }}>
+        <div className="mb-4 mt-8 flex items-center gap-3">
+          <Palette size={20} weight="duotone" className="text-zinc-400" />
+          <h2 className="text-lg font-bold text-zinc-900 dark:text-white">Insights</h2>
+        </div>
+        <TipsPanel mode="full" />
       </motion.div>
 
       {showClearConfirm && (

@@ -3,12 +3,15 @@ import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
   ArrowsClockwise,
   ChartBar,
+  CalendarDots,
   ClockCounterClockwise,
   DotsThree,
   Gear,
   House,
   Scales,
   Star,
+  UsersThree,
+  Wallet,
 } from "@phosphor-icons/react";
 import { useAppStore, type AppTab } from "../../store/appStore";
 
@@ -26,12 +29,15 @@ const PRIMARY_NAV: NavItem[] = [
 ];
 
 const MORE_NAV: NavItem[] = [
+  { id: "split-bills", label: "Split Bills", Icon: UsersThree },
+  { id: "shared-wallets", label: "Shared Wallets", Icon: Wallet },
   { id: "budget", label: "Budget", Icon: Scales },
+  { id: "calendar", label: "Calendar", Icon: CalendarDots },
   { id: "recurring", label: "Recurring", Icon: ArrowsClockwise },
   { id: "settings", label: "Settings", Icon: Gear },
 ];
 
-const MORE_TAB_IDS: AppTab[] = ["budget", "recurring", "settings"];
+const MORE_TAB_IDS: AppTab[] = ["split-bills", "shared-wallets", "budget", "calendar", "recurring", "settings"];
 
 export function BottomNav() {
   const { activeTab, setActiveTab } = useAppStore();
@@ -70,7 +76,7 @@ export function BottomNav() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 400, damping: 28 }}
-            className="fixed bottom-[72px] right-3 z-40 min-w-[160px] overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-2xl"
+            className="fixed bottom-[72px] right-3 z-40 min-w-[160px] overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
           >
             {MORE_NAV.map((item) => {
               const isActive = activeTab === item.id;
@@ -79,7 +85,7 @@ export function BottomNav() {
                   key={item.id}
                   onClick={() => handleMore(item.id)}
                   className={`flex w-full items-center gap-3 px-4 py-3.5 text-sm font-medium transition-colors ${
-                    isActive ? "bg-emerald-500/10 text-emerald-400" : "text-zinc-300 hover:bg-zinc-800"
+                    isActive ? "bg-emerald-500/10 text-emerald-400" : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   }`}
                 >
                   <item.Icon
@@ -96,7 +102,7 @@ export function BottomNav() {
       </AnimatePresence>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-800/60 bg-zinc-950/98 backdrop-blur-md"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200/80 bg-white/95 backdrop-blur-md dark:border-zinc-800/60 dark:bg-zinc-950/98"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
         aria-label="Bottom navigation"
       >

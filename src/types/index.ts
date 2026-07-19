@@ -70,3 +70,55 @@ export const SETTING_KEYS = {
 } as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
+
+// ─── Split Bills ──────────────────────────────────────────────────────────────
+export interface SplitParticipant {
+  name: string;
+  share: number;
+  paid: boolean;
+  is_me?: boolean;
+}
+
+export interface SplitBill {
+  id: string;
+  title: string;
+  total_amount: number;
+  participant_count: number;
+  split_type: "EQUAL" | "CUSTOM";
+  my_share: number;
+  participants: SplitParticipant[];
+  category: string;
+  date: number; // Unix ms
+  settled: boolean;
+  sync_status: "pending" | "synced";
+  updated_at: number;
+  is_deleted?: boolean;
+}
+
+// ─── Shared Wallets ───────────────────────────────────────────────────────────
+export interface SharedWallet {
+  id: string;
+  name: string;
+  owner_id: string;
+  invite_code: string;
+  created_at: string;
+}
+
+export interface WalletMember {
+  id: string;
+  wallet_id: string;
+  user_id: string;
+  joined_at: string;
+}
+
+export interface WalletTransaction {
+  id: string;
+  wallet_id: string;
+  user_id: string; // The user who added it
+  amount: number;
+  type: TransactionType;
+  category: string;
+  notes: string;
+  timestamp: number; // Unix ms
+  created_at: string;
+}

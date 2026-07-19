@@ -135,7 +135,7 @@ function getCategoryTotals(transactions: Transaction[]) {
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-400">{children}</h3>;
+  return <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{children}</h3>;
 }
 
 function ChartCard({
@@ -148,7 +148,7 @@ function ChartCard({
   isPrivacy: boolean;
 }) {
   return (
-    <div className="mb-5 rounded-2xl border border-zinc-800/50 bg-zinc-900/50 p-4">
+    <div className="mb-5 rounded-2xl border border-zinc-200/80 bg-white/85 p-4 dark:border-zinc-800/50 dark:bg-zinc-900/50">
       <SectionTitle>{title}</SectionTitle>
       <div className={`relative ${isPrivacy ? "pointer-events-none select-none blur-md" : ""}`}>{children}</div>
     </div>
@@ -171,6 +171,33 @@ export function Analytics() {
   const categoryTotals = useMemo(() => getCategoryTotals(rangeTxns), [rangeTxns]);
   const totalExpense = rangeTxns.filter((t) => t.type === "EXPENSE").reduce((sum, t) => sum + t.amount, 0);
   const isLoading = transactions === undefined;
+
+  const isDark = document.documentElement.classList.contains("dark");
+  const sharedChartOptions = {
+    ...BASE_CHART_OPTIONS,
+    plugins: {
+      ...BASE_CHART_OPTIONS.plugins,
+      tooltip: {
+        ...BASE_CHART_OPTIONS.plugins.tooltip,
+        backgroundColor: isDark ? "#18181b" : "#ffffff",
+        titleColor: isDark ? "#ffffff" : "#18181b",
+        bodyColor: isDark ? "#a1a1aa" : "#52525b",
+        borderColor: isDark ? "#27272a" : "#e4e4e7",
+      },
+    },
+    scales: {
+      x: {
+        ...BASE_CHART_OPTIONS.scales.x,
+        grid: { color: isDark ? "#27272a" : "#e4e4e7" },
+        ticks: { color: isDark ? "#a1a1aa" : "#52525b", font: { size: 10 } },
+      },
+      y: {
+        ...BASE_CHART_OPTIONS.scales.y,
+        grid: { color: isDark ? "#27272a" : "#e4e4e7" },
+        ticks: { color: isDark ? "#a1a1aa" : "#52525b", font: { size: 10 } },
+      },
+    },
+  } as const;
 
   const spendingBarData = {
     labels: grouped.map((g) => g.label),
@@ -211,7 +238,7 @@ export function Analytics() {
       {
         data: categoryTotals.map(([, value]) => value),
         backgroundColor: CATEGORY_COLORS,
-        borderColor: "#09090b",
+        borderColor: isDark ? "#09090b" : "#fafafa",
         borderWidth: 3,
         hoverOffset: 4,
       },
@@ -223,31 +250,31 @@ export function Analytics() {
     maintainAspectRatio: false,
     plugins: {
       legend: { display: false },
-      tooltip: BASE_CHART_OPTIONS.plugins.tooltip,
+      tooltip: sharedChartOptions.plugins.tooltip,
     },
     cutout: "68%",
   } as const;
 
   const groupedBarOptions = {
-    ...BASE_CHART_OPTIONS,
+    ...sharedChartOptions,
     plugins: {
       ...BASE_CHART_OPTIONS.plugins,
-      legend: { display: true, labels: { color: "#a1a1aa", boxWidth: 12, font: { size: 11 } } },
+      legend: { display: true, labels: { color: isDark ? "#a1a1aa" : "#52525b", boxWidth: 12, font: { size: 11 } } },
     },
   } as const;
 
   return (
     <div className="flex-1 overflow-y-auto px-4 py-6 pb-safe-offset-24">
-      <h2 className="mb-5 text-2xl font-bold tracking-tight text-white">Analytics</h2>
+      <h2 className="mb-5 text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Analytics</h2>
 
       <LayoutGroup>
-        <div className="mb-6 flex w-fit rounded-full border border-zinc-800 bg-zinc-900 p-1">
+        <div className="mb-6 flex w-fit rounded-full border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900">
           {RANGES.map((entry) => (
             <button
               key={entry}
               onClick={() => setRange(entry)}
               className="relative z-10 px-5 py-1.5 text-sm font-medium transition-colors"
-              style={{ color: range === entry ? "#fff" : "#71717a" }}
+              style={{ color: range === entry ? "#fff" : isDark ? "#71717a" : "#52525b" }}
             >
               {range === entry && (
                 <motion.div
@@ -264,7 +291,7 @@ export function Analytics() {
 
       {isLoading ? (
         <>
-          <div className="mb-6 rounded-2xl border border-zinc-800/50 bg-zinc-900/50 p-5">
+          <div className="mb-6 rounded-2xl border border-zinc-200/80 bg-white/85 p-5 dark:border-zinc-800/50 dark:bg-zinc-900/50">
             <Skeleton className="mb-3 h-4 w-36" />
             <div className="flex flex-col items-center">
               <Skeleton className="h-28 w-48 rounded-[999px]" />
@@ -273,7 +300,7 @@ export function Analytics() {
             </div>
           </div>
           {[0, 1, 2].map((item) => (
-            <div key={item} className="mb-5 rounded-2xl border border-zinc-800/50 bg-zinc-900/50 p-4">
+            <div key={item} className="mb-5 rounded-2xl border border-zinc-200/80 bg-white/85 p-4 dark:border-zinc-800/50 dark:bg-zinc-900/50">
               <Skeleton className="mb-3 h-4 w-32" />
               <Skeleton className="h-44 w-full rounded-2xl" />
             </div>
@@ -285,7 +312,7 @@ export function Analytics() {
 
           <ChartCard title={`Spending - ${range}`} isPrivacy={isPrivacyMode}>
             <div className="h-44">
-              <Bar data={spendingBarData} options={BASE_CHART_OPTIONS} />
+              <Bar data={spendingBarData} options={sharedChartOptions} />
             </div>
           </ChartCard>
 
@@ -313,11 +340,11 @@ export function Analytics() {
                         />
                         <div className="flex min-w-0 items-center gap-2">
                           <config.Icon size={14} weight="duotone" style={{ color: config.color }} />
-                          <span className="truncate text-xs text-zinc-300">{cat}</span>
+                          <span className="truncate text-xs text-zinc-600 dark:text-zinc-300">{cat}</span>
                         </div>
                       </div>
                       <div className="shrink-0 text-right">
-                        <div className="text-xs font-semibold text-white">
+                        <div className="text-xs font-semibold text-zinc-900 dark:text-white">
                           <BlurAmount value={value} />
                         </div>
                         <div className="text-[10px] text-zinc-500">{pct}%</div>
@@ -329,7 +356,7 @@ export function Analytics() {
             </div>
           </ChartCard>
 
-          <div className="mb-5 rounded-2xl border border-zinc-800/50 bg-zinc-900/50 p-4">
+          <div className="mb-5 rounded-2xl border border-zinc-200/80 bg-white/85 p-4 dark:border-zinc-800/50 dark:bg-zinc-900/50">
             <SectionTitle>Top Categories</SectionTitle>
             {categoryTotals.length === 0 ? (
               <p className="py-4 text-center text-sm text-zinc-500">No expense data yet.</p>
@@ -340,20 +367,20 @@ export function Analytics() {
                   const config = getCategoryConfig(cat);
                   return (
                     <div key={cat} className="flex items-center gap-3">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-800 text-[10px] font-bold text-zinc-400">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-100 text-[10px] font-bold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
                         {index + 1}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="mb-1 flex items-center justify-between gap-3">
                           <div className="flex min-w-0 items-center gap-2">
                             <config.Icon size={16} weight="duotone" style={{ color: config.color }} />
-                            <span className="truncate text-sm text-zinc-200">{cat}</span>
+                            <span className="truncate text-sm text-zinc-700 dark:text-zinc-200">{cat}</span>
                           </div>
                           <span className={`text-sm font-semibold ${isPrivacyMode ? "blur-sm" : ""}`}>
                             <BlurAmount value={value} />
                           </span>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-zinc-800">
+                        <div className="h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
                           <motion.div
                             className="h-full rounded-full"
                             style={{ backgroundColor: CATEGORY_COLORS[index % CATEGORY_COLORS.length] }}

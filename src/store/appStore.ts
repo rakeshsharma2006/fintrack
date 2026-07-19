@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
-export type AppTab = "dashboard" | "history" | "analytics" | "budget" | "wishlist" | "settings" | "recurring";
+export type AppTab = "dashboard" | "history" | "analytics" | "budget" | "wishlist" | "settings" | "recurring" | "calendar" | "split-bills" | "shared-wallets";
 
 type PinState = "loading" | "setup" | "locked" | "unlocked";
 
@@ -47,4 +47,3 @@ export const useAppStore = create<AppState>()(
     }
   )
 );
-

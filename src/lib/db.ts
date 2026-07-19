@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { Transaction, Budget, WishlistItem, Recurring, Setting } from "../types";
+import type { Transaction, Budget, WishlistItem, Recurring, Setting, SplitBill } from "../types";
 
 export class FinanceDB extends Dexie {
   transactions!: Table<Transaction, string>;
@@ -7,6 +7,7 @@ export class FinanceDB extends Dexie {
   wishlist!: Table<WishlistItem, string>;
   recurring!: Table<Recurring, string>;
   settings!: Table<Setting, string>;
+  splitBills!: Table<SplitBill, string>;
 
   constructor() {
     super("FinanceDB");
@@ -45,6 +46,10 @@ export class FinanceDB extends Dexie {
           item.updated_at = now;
         })
       ]);
+    });
+
+    this.version(3).stores({
+      splitBills: "id, date, settled, sync_status"
     });
   }
 }

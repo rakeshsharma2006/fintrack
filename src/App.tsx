@@ -15,6 +15,9 @@ import { Budget } from "./pages/Budget";
 import { Wishlist } from "./pages/Wishlist";
 import { RecurringPage } from "./pages/Recurring";
 import { Settings } from "./pages/Settings";
+import { CalendarPage } from "./pages/Calendar";
+import { SplitBills } from "./pages/SplitBills";
+import { SharedWallets } from "./pages/SharedWallets";
 import { fullSync } from "./services/syncService";
 import { AppIcon } from "./components/ui/AppIcon";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -25,8 +28,11 @@ const PAGE_MAP = {
   analytics: Analytics,
   budget: Budget,
   wishlist: Wishlist,
+  calendar: CalendarPage,
   recurring: RecurringPage,
   settings: Settings,
+  "split-bills": SplitBills,
+  "shared-wallets": SharedWallets,
 } as const;
 
 function SplashScreen() {

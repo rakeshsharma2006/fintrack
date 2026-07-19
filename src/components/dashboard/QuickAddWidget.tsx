@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Spinner, X } from "@phosphor-icons/react";
+import { Plus, Spinner, X, Microphone } from "@phosphor-icons/react";
 import { transactionService } from "../../services/transactionService";
 import { NumericKeypad } from "../pin/NumericKeypad";
 import { CategoryIcon, getCategoryConfig } from "../../lib/categoryConfig";
 import { useToast } from "../ui/ToastProvider";
+import { useVoiceInput } from "../../hooks/useVoiceInput";
+import { parseVoiceInput } from "../../services/voiceParseService";
 
 export function QuickAddWidget() {
   const { toast } = useToast();
@@ -13,6 +15,23 @@ export function QuickAddWidget() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const { isListening, transcript, startListening, isVoiceSupported, setTranscript } = useVoiceInput();
+
+  // Voice Input Effect
+  useEffect(() => {
+    if (transcript && !isListening) {
+      const { amount: parsedAmount, category: parsedCategory } = parseVoiceInput(transcript);
+      if (parsedAmount) {
+        setAmount(parsedAmount.toString());
+      }
+      if (parsedCategory) {
+        setSelectedCategory(parsedCategory);
+      }
+      if (!parsedAmount && !parsedCategory) {
+        toast("Couldn't detect amount, please enter manually");
+      }
+    }
+  }, [transcript, isListening, toast]);
 
   useEffect(() => {
     if (isOpen) {
@@ -25,6 +44,7 @@ export function QuickAddWidget() {
     setIsOpen(false);
     setSelectedCategory(null);
     setAmount("");
+    setTranscript("");
   };
 
   const handleSave = async () => {
@@ -91,6 +111,12 @@ export function QuickAddWidget() {
                 </button>
               </div>
 
+              {transcript && (
+                <div className="mb-4 text-center text-sm text-zinc-400 italic">
+                  Heard: "{transcript}"
+                </div>
+              )}
+
               {!selectedCategory ? (
                 <div className="grid grid-cols-3 gap-3">
                   {topCategories.map((cat) => {
@@ -115,9 +141,21 @@ export function QuickAddWidget() {
                 </div>
               ) : (
                 <div className="flex flex-col items-center">
-                  <div className="text-4xl font-bold text-white mb-8 tracking-tight h-12">
-                    ₹ {amount || "0"}
+                  <div className="text-4xl font-bold text-white mb-8 tracking-tight h-12 flex items-center gap-4">
+                    <span>₹ {amount || "0"}</span>
+                    {isVoiceSupported && (
+                      <motion.button
+                        animate={isListening ? { scale: [1, 1.2, 1] } : {}}
+                        transition={{ repeat: isListening ? Infinity : 0, duration: 1 }}
+                        onClick={startListening}
+                        className={`p-3 rounded-full ${isListening ? "bg-red-500/20 text-red-500" : "bg-zinc-800 text-zinc-400"} hover:text-white transition-colors`}
+                        title="Voice Input"
+                      >
+                        <Microphone size={24} weight={isListening ? "fill" : "regular"} />
+                      </motion.button>
+                    )}
                   </div>
+                  {isListening && <div className="text-xs text-red-500 mb-2 font-medium">Listening...</div>}
                   <div className="w-full max-w-[280px]">
                     <NumericKeypad
                       onDigit={(val) => {

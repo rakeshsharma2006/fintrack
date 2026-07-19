@@ -86,7 +86,7 @@ function GoalCard({ item }: { item: WishlistItem }) {
   };
 
   return (
-    <motion.div whileTap={{ scale: 0.98, backgroundColor: "rgba(39,39,42,1)" }} className="bg-zinc-900/50 backdrop-blur border border-zinc-800/50 p-5 rounded-2xl shadow-sm">
+    <motion.div whileTap={{ scale: 0.98 }} className="rounded-2xl border border-zinc-200/80 bg-white/85 p-5 shadow-sm backdrop-blur dark:border-zinc-800/50 dark:bg-zinc-900/50">
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center text-xl">
@@ -97,7 +97,7 @@ function GoalCard({ item }: { item: WishlistItem }) {
             )}
           </div>
           <div>
-            <h3 className="font-semibold text-white">
+            <h3 className="font-semibold text-zinc-900 dark:text-white">
               {item.item_name.replace(/\p{Emoji}/gu, '').trim() || item.item_name}
             </h3>
             <p className="text-xs text-zinc-500 mt-0.5">{estimateText}</p>
@@ -106,7 +106,7 @@ function GoalCard({ item }: { item: WishlistItem }) {
         {item.status === "PURCHASED" ? (
           <CheckCircle size={24} weight="fill" className="text-emerald-400" />
         ) : (
-          <span className="text-xs font-bold text-white bg-zinc-800 px-2 py-1 rounded-md">
+          <span className="rounded-md bg-zinc-100 px-2 py-1 text-xs font-bold text-zinc-900 dark:bg-zinc-800 dark:text-white">
             {Math.round(percent)}%
           </span>
         )}
@@ -121,7 +121,7 @@ function GoalCard({ item }: { item: WishlistItem }) {
         </div>
       </div>
 
-      <div className="h-3 bg-zinc-800 rounded-full overflow-hidden mb-4">
+      <div className="mb-4 h-3 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
         <motion.div
           className={`h-full rounded-full ${item.status === 'PURCHASED' ? 'bg-emerald-400' : 'bg-emerald-500'}`}
           initial={{ width: 0 }}
@@ -158,7 +158,7 @@ function GoalCard({ item }: { item: WishlistItem }) {
                 value={addAmount}
                 onChange={(e) => setAddAmount(e.target.value)}
                 placeholder="Amount"
-                className="flex-1 bg-zinc-950 border border-zinc-700 rounded-xl px-3 outline-none text-white focus:border-emerald-500 text-sm"
+                className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-900 outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
               />
               <button
                 onClick={handleAddSavings}
@@ -210,7 +210,7 @@ export function Wishlist() {
   return (
     <div className="flex-1 overflow-y-auto px-4 py-6 pb-safe-offset-24">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-white tracking-tight">Wishlist</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Wishlist</h2>
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.96 }}
@@ -225,9 +225,9 @@ export function Wishlist() {
         <motion.div 
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 mb-6"
+          className="mb-6 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
         >
-          <h3 className="text-white font-semibold mb-4">Create Savings Goal</h3>
+          <h3 className="mb-4 font-semibold text-zinc-900 dark:text-white">Create Savings Goal</h3>
           
           <div className="space-y-4">
             <div>
@@ -237,7 +237,7 @@ export function Wishlist() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="MacBook Pro"
-                className="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 mt-1 outline-none focus:border-emerald-500/50"
+                className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
               />
             </div>
             
@@ -248,7 +248,7 @@ export function Wishlist() {
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="0.00"
-                className="w-full bg-zinc-950 border border-zinc-800 text-white rounded-xl px-4 py-3 mt-1 outline-none focus:border-emerald-500/50"
+                className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
               />
             </div>
 
@@ -294,7 +294,7 @@ export function Wishlist() {
       <div className="flex flex-col gap-4">
         {goals === undefined ? (
           Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="rounded-2xl border border-zinc-800/50 bg-zinc-900/50 p-5">
+            <div key={index} className="rounded-2xl border border-zinc-200/80 bg-white/85 p-5 dark:border-zinc-800/50 dark:bg-zinc-900/50">
               <div className="flex items-center gap-3">
                 <Skeleton className="h-10 w-10 rounded-xl" />
                 <div className="flex-1">

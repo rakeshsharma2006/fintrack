@@ -116,9 +116,9 @@ export function HistoryPage() {
   const item = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } };
 
   return (
-    <div className="flex flex-col h-full bg-zinc-950 pb-safe-offset-24">
+    <div className="flex h-full flex-col bg-zinc-50 pb-safe-offset-24 dark:bg-zinc-950">
       {/* Sticky Header / Search */}
-      <div className="sticky top-0 z-30 bg-zinc-950/80 backdrop-blur-lg px-4 pt-6 pb-2 border-b border-zinc-800">
+      <div className="sticky top-0 z-30 border-b border-zinc-200 bg-zinc-50/90 px-4 pb-2 pt-6 backdrop-blur-lg dark:border-zinc-800 dark:bg-zinc-950/80">
         <div className="relative">
           <MagnifyingGlass size={16} weight="bold" className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
           <input
@@ -126,10 +126,10 @@ export function HistoryPage() {
             placeholder="Search notes or category..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl py-2 pl-9 pr-4 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+            className="w-full rounded-xl border border-zinc-200 bg-white py-2 pl-9 pr-4 text-sm text-zinc-900 placeholder-zinc-500 transition-colors focus:border-emerald-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
           />
           {search && (
-            <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white">
+            <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
               <X size={16} weight="bold" />
             </button>
           )}
@@ -140,7 +140,7 @@ export function HistoryPage() {
           <select 
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as any)}
-            className="bg-zinc-800 text-white rounded-full px-3 py-1.5 border-none outline-none appearance-none"
+            className="appearance-none rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-zinc-900 outline-none dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
           >
             <option value="All">All Types</option>
             <option value="EXPENSE">Expense</option>
@@ -150,7 +150,7 @@ export function HistoryPage() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="bg-zinc-800 text-white rounded-full px-3 py-1.5 border-none outline-none appearance-none"
+            className="appearance-none rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-zinc-900 outline-none dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
           >
             <option value="All">All Categories</option>
             {categories.map((c) => (
@@ -161,7 +161,7 @@ export function HistoryPage() {
           <select
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value as any)}
-            className="bg-zinc-800 text-white rounded-full px-3 py-1.5 border-none outline-none appearance-none"
+            className="appearance-none rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-zinc-900 outline-none dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
           >
             <option value="All Time">All Time</option>
             <option value="This Week">This Week</option>
@@ -173,9 +173,9 @@ export function HistoryPage() {
         
         {dateFilter === "Custom" && (
           <div className="flex items-center gap-2 mt-2">
-            <input type="date" value={customStart} onChange={e => setCustomStart(e.target.value)} className="bg-zinc-800 text-white rounded px-2 py-1 text-xs" />
+            <input type="date" value={customStart} onChange={e => setCustomStart(e.target.value)} className="rounded border border-zinc-200 bg-white px-2 py-1 text-xs text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800 dark:text-white" />
             <span className="text-zinc-500 text-xs">to</span>
-            <input type="date" value={customEnd} onChange={e => setCustomEnd(e.target.value)} className="bg-zinc-800 text-white rounded px-2 py-1 text-xs" />
+            <input type="date" value={customEnd} onChange={e => setCustomEnd(e.target.value)} className="rounded border border-zinc-200 bg-white px-2 py-1 text-xs text-zinc-900 dark:border-zinc-800 dark:bg-zinc-800 dark:text-white" />
           </div>
         )}
       </div>
@@ -185,7 +185,7 @@ export function HistoryPage() {
         {!rawTxns ? (
           <div className="space-y-4 pt-4">
             {[1, 2, 3, 4].map(i => (
-              <div key={i} className="flex items-center gap-3 rounded-xl bg-zinc-900 p-3">
+              <div key={i} className="flex items-center gap-3 rounded-xl bg-white p-3 dark:bg-zinc-900">
                 <Skeleton className="h-10 w-10 rounded-full" />
                 <div className="flex-1">
                   <Skeleton className="h-4 w-24" />
@@ -207,7 +207,7 @@ export function HistoryPage() {
           <div className="space-y-6">
             {Object.entries(groupedTxns).map(([section, txns]) => (
               <div key={section}>
-                <div className="sticky top-0 bg-zinc-950/90 py-2 z-20">
+                <div className="sticky top-0 z-20 bg-zinc-50/90 py-2 dark:bg-zinc-950/90">
                   <h3 className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">{section}</h3>
                 </div>
                 <motion.div variants={container} initial="hidden" animate="show" className="space-y-2 mt-2">
@@ -220,7 +220,7 @@ export function HistoryPage() {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-                        className="relative rounded-xl bg-zinc-900 border border-zinc-800 overflow-hidden"
+                        className="relative overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
                       >
                         {/* Delete Background */}
                         <div className="absolute inset-0 bg-red-500/20 flex items-center justify-end px-4 z-0">
@@ -236,15 +236,15 @@ export function HistoryPage() {
                           onDragEnd={(_, info) => {
                             if (info.offset.x < -50) handleDelete(tx.id);
                           }}
-                          className="relative z-10 flex items-center justify-between p-3 bg-zinc-900 cursor-grab active:cursor-grabbing"
+                          className="relative z-10 flex cursor-grab items-center justify-between bg-white p-3 active:cursor-grab dark:bg-zinc-900"
                         >
                           <div className="flex flex-col">
-                            <span className="font-medium text-white text-sm">{tx.category}</span>
+                            <span className="text-sm font-medium text-zinc-900 dark:text-white">{tx.category}</span>
                             {tx.notes && <span className="text-xs text-zinc-400 mt-0.5">{tx.notes}</span>}
                           </div>
                           
                           <div className="text-right">
-                            <div className={`font-semibold text-sm ${tx.type === "INCOME" ? "text-emerald-400" : "text-white"}`}>
+                            <div className={`text-sm font-semibold ${tx.type === "INCOME" ? "text-emerald-400" : "text-zinc-900 dark:text-white"}`}>
                               {tx.type === "INCOME" ? "+" : "-"}<BlurAmount value={tx.amount} currency={tx.currency_code} />
                             </div>
                             <span className="text-[10px] text-zinc-500">{format(tx.timestamp, "h:mm a")}</span>
