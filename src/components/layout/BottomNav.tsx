@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useThemeStore } from "../../store/themeStore";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
   ArrowsClockwise,
@@ -42,6 +43,8 @@ const MORE_TAB_IDS: AppTab[] = ["split-bills", "shared-wallets", "budget", "cale
 export function BottomNav() {
   const { activeTab, setActiveTab } = useAppStore();
   const [moreOpen, setMoreOpen] = useState(false);
+  const { theme } = useThemeStore();
+  const inactiveColor = theme === "dark" ? "#a1a1aa" : "#52525b";
 
   const isMoreActive = MORE_TAB_IDS.includes(activeTab);
 
@@ -122,13 +125,13 @@ export function BottomNav() {
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   >
                     <motion.div
-                      animate={{ color: isActive ? "#34d399" : "#52525b" }}
+                      animate={{ color: isActive ? "#34d399" : inactiveColor }}
                       transition={{ duration: 0.18 }}
                     >
                       <item.Icon size={22} weight={isActive ? "fill" : "regular"} />
                     </motion.div>
                     <motion.span
-                      animate={{ color: isActive ? "#34d399" : "#52525b" }}
+                      animate={{ color: isActive ? "#34d399" : inactiveColor }}
                       transition={{ duration: 0.18 }}
                       className="text-[9px] font-medium leading-none"
                     >
@@ -158,13 +161,13 @@ export function BottomNav() {
                 transition={{ type: "spring", stiffness: 400, damping: 30 }}
               >
                 <motion.div
-                  animate={{ color: isMoreActive || moreOpen ? "#34d399" : "#52525b" }}
+                  animate={{ color: isMoreActive || moreOpen ? "#34d399" : inactiveColor }}
                   transition={{ duration: 0.18 }}
                 >
                   <DotsThree size={22} weight={isMoreActive || moreOpen ? "fill" : "regular"} />
                 </motion.div>
                 <motion.span
-                  animate={{ color: isMoreActive || moreOpen ? "#34d399" : "#52525b" }}
+                  animate={{ color: isMoreActive || moreOpen ? "#34d399" : inactiveColor }}
                   transition={{ duration: 0.18 }}
                   className="text-[9px] font-medium leading-none"
                 >

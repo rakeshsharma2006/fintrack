@@ -17,6 +17,14 @@ export function QuickAddWidget() {
   const [isSaving, setIsSaving] = useState(false);
   const { isListening, transcript, startListening, isVoiceSupported, setTranscript } = useVoiceInput();
 
+  const handleVoice = () => {
+    if (!isVoiceSupported) {
+      toast("Voice input requires Chrome or Edge browser");
+      return;
+    }
+    startListening();
+  };
+
   // Voice Input Effect
   useEffect(() => {
     if (transcript && !isListening) {
@@ -143,17 +151,21 @@ export function QuickAddWidget() {
                 <div className="flex flex-col items-center">
                   <div className="text-4xl font-bold text-white mb-8 tracking-tight h-12 flex items-center gap-4">
                     <span>₹ {amount || "0"}</span>
-                    {isVoiceSupported && (
-                      <motion.button
-                        animate={isListening ? { scale: [1, 1.2, 1] } : {}}
-                        transition={{ repeat: isListening ? Infinity : 0, duration: 1 }}
-                        onClick={startListening}
-                        className={`p-3 rounded-full ${isListening ? "bg-red-500/20 text-red-500" : "bg-zinc-800 text-zinc-400"} hover:text-white transition-colors`}
-                        title="Voice Input"
-                      >
-                        <Microphone size={24} weight={isListening ? "fill" : "regular"} />
-                      </motion.button>
-                    )}
+                    <motion.button
+                      animate={isListening ? { scale: [1, 1.2, 1] } : {}}
+                      transition={{ repeat: isListening ? Infinity : 0, duration: 1 }}
+                      onClick={handleVoice}
+                      className={`p-3 rounded-full ${
+                        isListening
+                          ? "bg-red-500/20 text-red-500"
+                          : isVoiceSupported
+                          ? "bg-zinc-800 text-zinc-400 hover:text-white"
+                          : "bg-zinc-800/50 text-zinc-600"
+                      } transition-colors`}
+                      title={isVoiceSupported ? "Voice Input" : "Voice input requires Chrome/Edge"}
+                    >
+                      <Microphone size={24} weight={isListening ? "fill" : "regular"} />
+                    </motion.button>
                   </div>
                   {isListening && <div className="text-xs text-red-500 mb-2 font-medium">Listening...</div>}
                   <div className="w-full max-w-[280px]">

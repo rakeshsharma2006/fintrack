@@ -30,6 +30,14 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
   const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
   const { isListening, transcript, startListening, isVoiceSupported, setTranscript } = useVoiceInput();
 
+  const handleVoice = () => {
+    if (!isVoiceSupported) {
+      toast("Voice input requires Chrome or Edge browser");
+      return;
+    }
+    startListening();
+  };
+
   useEffect(() => {
     if (transcript && !isListening) {
       const { amount: parsedAmount, category: parsedCategory } = parseVoiceInput(transcript);
@@ -159,22 +167,26 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
                   required
                 />
               </div>
-              {isVoiceSupported && (
-                <div className="mt-4 flex flex-col items-center">
-                  <motion.button
-                    type="button"
-                    animate={isListening ? { scale: [1, 1.2, 1] } : {}}
-                    transition={{ repeat: isListening ? Infinity : 0, duration: 1 }}
-                    onClick={startListening}
-                    className={`p-3 rounded-full ${isListening ? "bg-red-500/20 text-red-500" : "bg-zinc-100 text-zinc-400 dark:bg-zinc-900"} hover:text-emerald-500 transition-colors`}
-                    title="Voice Input"
-                  >
-                    <Microphone size={24} weight={isListening ? "fill" : "regular"} />
-                  </motion.button>
-                  {isListening && <div className="text-xs text-red-500 mt-2 font-medium">Listening...</div>}
-                  {transcript && <div className="text-xs text-zinc-400 italic mt-2">Heard: "{transcript}"</div>}
-                </div>
-              )}
+              <div className="mt-4 flex flex-col items-center">
+                <motion.button
+                  type="button"
+                  animate={isListening ? { scale: [1, 1.2, 1] } : {}}
+                  transition={{ repeat: isListening ? Infinity : 0, duration: 1 }}
+                  onClick={handleVoice}
+                  className={`p-3 rounded-full ${
+                    isListening
+                      ? "bg-red-500/20 text-red-500"
+                      : isVoiceSupported
+                      ? "bg-zinc-100 text-zinc-400 dark:bg-zinc-900 hover:text-emerald-500"
+                      : "bg-zinc-100/50 text-zinc-300 dark:bg-zinc-900/50 dark:text-zinc-600"
+                  } transition-colors`}
+                  title={isVoiceSupported ? "Voice Input" : "Voice input requires Chrome/Edge"}
+                >
+                  <Microphone size={24} weight={isListening ? "fill" : "regular"} />
+                </motion.button>
+                {isListening && <div className="text-xs text-red-500 mt-2 font-medium">Listening...</div>}
+                {transcript && <div className="text-xs text-zinc-400 italic mt-2">Heard: "{transcript}"</div>}
+              </div>
             </div>
 
             {/* Type Toggle */}

@@ -1,13 +1,16 @@
 import { useState, useRef, useEffect } from "react";
 
-// Feature detection
-const SpeechRecognitionAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-export const isVoiceSupported = !!SpeechRecognitionAPI;
+// Lazy feature detection — evaluated inside the hook so it runs after browser APIs are ready
+function getSpeechAPI() {
+  return (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || null;
+}
 
 export function useVoiceInput() {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState("");
   const recognitionRef = useRef<any>(null);
+  // Compute once per hook instance (stable after mount)
+  const isVoiceSupported = !!getSpeechAPI();
 
   useEffect(() => {
     return () => {
@@ -23,7 +26,8 @@ export function useVoiceInput() {
   }, []);
 
   const startListening = () => {
-    if (!isVoiceSupported) return;
+    const SpeechRecognitionAPI = getSpeechAPI();
+    if (!SpeechRecognitionAPI) return;
     
     // reset previous transcript
     setTranscript("");
