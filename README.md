@@ -4,6 +4,17 @@ Privacy-first, offline-first personal finance tracking as an installable PWA.
 
 FinTrack is built for people who want fast expense tracking without signup friction, cloud lock-in, or sending sensitive financial data to a remote server by default. The app works locally first, stays usable offline, and only uses cloud backup if the user explicitly enables it.
 
+## Problem
+
+Most personal finance applications rely on cloud-first architecture. Users are often required to create accounts before they can track expenses, and sensitive financial behaviour is stored on external servers.
+This creates friction for users who want simple budgeting tools without sacrificing privacy.
+
+## Solution
+
+FinTrack takes a local-first approach.
+The application stores financial information directly on the user's device and remains fully functional without an internet connection. Cloud backup is optional and only enabled when the user chooses it.
+This gives users ownership of their financial data while maintaining the convenience of modern finance tools.
+
 ## Overview
 
 Most finance apps assume constant internet access and force authentication before the first useful action. FinTrack takes the opposite approach:
@@ -157,6 +168,8 @@ Open the deployed app in a supported browser such as Chrome or Edge and use the 
 If you are submitting or presenting the project, these are the most useful screenshots:
 
 - Dashboard
+<img width="892" height="665" alt="image" src="https://github.com/user-attachments/assets/1e159183-8f4f-48f6-a1d8-e419dfb046d7" />
+
 - Analytics
 - Budget screen
 - Wishlist screen
@@ -187,6 +200,7 @@ Add your demo video link here.
 - Native biometric unlock
 - Faster bundle splitting
 - Enhanced reminders and automation
+- On-device machine learning for spending predictions
 
 ## Team
 
