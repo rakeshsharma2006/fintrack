@@ -45,6 +45,14 @@ export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const { theme } = useThemeStore();
   const inactiveColor = theme === "dark" ? "#a1a1aa" : "#52525b";
+  const navSurfaceClass =
+    theme === "light"
+      ? "border-zinc-200/50 bg-white/80 backdrop-blur-lg"
+      : "border-zinc-800/50 bg-zinc-950/80 backdrop-blur-lg";
+  const moreMenuClass =
+    theme === "light"
+      ? "border-zinc-200 bg-white"
+      : "border-zinc-800 bg-zinc-900/95";
 
   const isMoreActive = MORE_TAB_IDS.includes(activeTab);
 
@@ -79,7 +87,7 @@ export function BottomNav() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 400, damping: 28 }}
-            className="fixed bottom-[72px] right-3 z-40 min-w-[160px] overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
+            className={`fixed bottom-[72px] right-3 z-40 min-w-[160px] overflow-hidden rounded-2xl border shadow-2xl ${moreMenuClass}`}
           >
             {MORE_NAV.map((item) => {
               const isActive = activeTab === item.id;
@@ -105,7 +113,7 @@ export function BottomNav() {
       </AnimatePresence>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200/80 bg-white/95 backdrop-blur-md dark:border-zinc-800/60 dark:bg-zinc-950/98"
+        className={`fixed inset-x-0 bottom-0 z-30 border-t ${navSurfaceClass}`}
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
         aria-label="Bottom navigation"
       >
