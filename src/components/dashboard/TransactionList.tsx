@@ -44,7 +44,7 @@ export function TransactionList({ transactions }: TransactionListProps) {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-            className="relative rounded-2xl bg-zinc-900 border border-zinc-800/50 overflow-hidden"
+            className="relative overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800/50 dark:bg-zinc-900"
           >
             {/* Delete Background */}
             <div className="absolute inset-0 bg-red-500/20 flex items-center justify-end px-6 z-0">
@@ -56,19 +56,19 @@ export function TransactionList({ transactions }: TransactionListProps) {
               drag="x"
               dragConstraints={{ left: -100, right: 0 }}
               dragElastic={0.2}
-              whileTap={{ scale: 0.98, backgroundColor: "rgba(39,39,42,1)" }}
+              whileTap={{ scale: 0.98 }}
               onDragEnd={(_, info) => {
                 if (info.offset.x < -60) {
                   handleDelete(tx.id);
                 }
               }}
-              className="relative z-10 flex cursor-grab items-center justify-between rounded-2xl bg-zinc-900 p-4 active:cursor-grabbing"
+              className="relative z-10 flex cursor-grab items-center justify-between rounded-2xl bg-white p-4 active:cursor-grabbing dark:bg-zinc-900"
             >
               <div className="flex items-center gap-3">
                 <CategoryIcon category={tx.category} size={20} />
                 <div>
-                  <h4 className="font-semibold text-white text-sm">{tx.category}</h4>
-                  <p className="text-xs text-zinc-500 mt-0.5">
+                  <h4 className="text-sm font-semibold text-zinc-900 dark:text-white">{tx.category}</h4>
+                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                     {formatDistanceToNow(tx.timestamp, { addSuffix: true })}
                   </p>
                 </div>

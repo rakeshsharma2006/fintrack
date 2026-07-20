@@ -25,7 +25,6 @@ export function QuickAddWidget() {
     startListening();
   };
 
-  // Voice Input Effect
   useEffect(() => {
     if (transcript && !isListening) {
       const { amount: parsedAmount, category: parsedCategory } = parseVoiceInput(transcript);
@@ -73,17 +72,15 @@ export function QuickAddWidget() {
 
   return (
     <>
-      {/* FAB */}
       <motion.button
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.96 }}
         onClick={handleOpen}
-        className="fixed bottom-20 right-4 w-14 h-14 bg-emerald-500 text-white rounded-2xl shadow-lg shadow-emerald-500/30 flex items-center justify-center z-40"
+        className="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/30"
       >
         <Plus size={28} weight="bold" />
       </motion.button>
 
-      {/* Bottom Sheet */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -91,7 +88,7 @@ export function QuickAddWidget() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end justify-center"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm"
           >
             <motion.div
               initial={{ y: "100%" }}
@@ -99,28 +96,28 @@ export function QuickAddWidget() {
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md bg-zinc-900 rounded-t-3xl border-t border-zinc-800 p-6 shadow-2xl"
+              className="w-full max-w-md rounded-t-3xl border-t border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900"
               style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))" }}
             >
-              <div className="flex items-center justify-between mb-6">
+              <div className="mb-6 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {selectedConfig && selectedCategory && (
                     <CategoryIcon category={selectedCategory} size={18} />
                   )}
-                  <h3 className="text-xl font-semibold text-white">
+                  <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">
                     {selectedCategory ? `Add ${selectedCategory}` : "Quick Add Expense"}
                   </h3>
                 </div>
                 <button
                   onClick={handleClose}
-                  className="w-8 h-8 flex items-center justify-center rounded-full bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 transition-colors hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-white"
                 >
                   <X size={20} weight="bold" />
                 </button>
               </div>
 
               {transcript && (
-                <div className="mb-4 text-center text-sm text-zinc-400 italic">
+                <div className="mb-4 text-center text-sm italic text-zinc-500 dark:text-zinc-400">
                   Heard: "{transcript}"
                 </div>
               )}
@@ -135,39 +132,37 @@ export function QuickAddWidget() {
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.96 }}
                         onClick={() => setSelectedCategory(cat)}
-                        className="flex flex-col items-center gap-2.5 p-4 bg-zinc-800/50 rounded-2xl border border-zinc-700/50 hover:bg-zinc-800 transition-colors"
+                        className="flex flex-col items-center gap-2.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 transition-colors hover:bg-zinc-100 dark:border-zinc-700/50 dark:bg-zinc-800/50 dark:hover:bg-zinc-800"
                       >
-                        <div
-                          className={`w-12 h-12 rounded-xl flex items-center justify-center ${config.bgClass}`}
-                        >
+                        <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${config.bgClass}`}>
                           <config.Icon size={24} weight="duotone" className={config.textClass} />
                         </div>
-                        <span className="text-xs font-medium text-zinc-300">{cat}</span>
+                        <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">{cat}</span>
                       </motion.button>
                     );
                   })}
                 </div>
               ) : (
                 <div className="flex flex-col items-center">
-                  <div className="text-4xl font-bold text-white mb-8 tracking-tight h-12 flex items-center gap-4">
+                  <div className="mb-8 flex h-12 items-center gap-4 text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
                     <span>₹ {amount || "0"}</span>
                     <motion.button
                       animate={isListening ? { scale: [1, 1.2, 1] } : {}}
                       transition={{ repeat: isListening ? Infinity : 0, duration: 1 }}
                       onClick={handleVoice}
-                      className={`p-3 rounded-full ${
+                      className={`rounded-full p-3 transition-colors ${
                         isListening
                           ? "bg-red-500/20 text-red-500"
                           : isVoiceSupported
-                          ? "bg-zinc-800 text-zinc-400 hover:text-white"
-                          : "bg-zinc-800/50 text-zinc-600"
-                      } transition-colors`}
+                            ? "bg-zinc-100 text-zinc-500 hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-white"
+                            : "bg-zinc-100/70 text-zinc-400 dark:bg-zinc-800/50 dark:text-zinc-600"
+                      }`}
                       title={isVoiceSupported ? "Voice Input" : "Voice input requires Chrome/Edge"}
                     >
                       <Microphone size={24} weight={isListening ? "fill" : "regular"} />
                     </motion.button>
                   </div>
-                  {isListening && <div className="text-xs text-red-500 mb-2 font-medium">Listening...</div>}
+                  {isListening && <div className="mb-2 text-xs font-medium text-red-500">Listening...</div>}
                   <div className="w-full max-w-[280px]">
                     <NumericKeypad
                       onDigit={(val) => {
@@ -181,7 +176,7 @@ export function QuickAddWidget() {
                     whileTap={{ scale: 0.98 }}
                     onClick={handleSave}
                     disabled={!amount || isSaving}
-                    className="w-full mt-6 py-4 bg-emerald-500 hover:bg-emerald-600 disabled:bg-zinc-800 disabled:text-zinc-500 text-white font-semibold rounded-2xl transition-colors"
+                    className="mt-6 w-full rounded-2xl bg-emerald-500 py-4 font-semibold text-white transition-colors hover:bg-emerald-600 disabled:bg-zinc-200 disabled:text-zinc-500 dark:disabled:bg-zinc-800"
                   >
                     {isSaving ? <Spinner size={20} weight="bold" className="mx-auto animate-spin" /> : "Save Expense"}
                   </motion.button>

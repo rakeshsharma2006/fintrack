@@ -53,7 +53,7 @@ function SemiGauge({ score }: { score: number }) {
       <path
         d={arcPath}
         fill="none"
-        stroke="#27272a"
+        className="stroke-zinc-200 dark:stroke-zinc-800"
         strokeWidth={14}
         strokeLinecap="round"
       />
@@ -83,8 +83,8 @@ function FactorBar({ label, score }: { label: string; score: number }) {
   const { stroke } = getScoreColor(score);
   return (
     <div className="flex items-center gap-3">
-      <span className="w-24 shrink-0 text-xs text-zinc-400">{label}</span>
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-800">
+      <span className="w-24 shrink-0 text-xs text-zinc-500 dark:text-zinc-400">{label}</span>
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
         <motion.div
           className="h-full rounded-full"
           style={{ backgroundColor: stroke }}
@@ -93,7 +93,7 @@ function FactorBar({ label, score }: { label: string; score: number }) {
           transition={{ duration: 0.9, ease: "easeOut" }}
         />
       </div>
-      <span className="w-8 text-right text-xs font-semibold text-zinc-300">{Math.round(score)}</span>
+      <span className="w-8 text-right text-xs font-semibold text-zinc-700 dark:text-zinc-300">{Math.round(score)}</span>
     </div>
   );
 }
@@ -112,21 +112,21 @@ export function HealthScoreGauge({ compact = false }: { compact?: boolean }) {
   if (!data) {
     return (
       <div className="flex h-24 items-center justify-center">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-700 border-t-emerald-400" />
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-300 border-t-emerald-400 dark:border-zinc-700" />
       </div>
     );
   }
 
   if (compact) {
     return (
-      <div className="mb-6 rounded-2xl border border-zinc-800/50 bg-zinc-900/60 p-4">
-        <p className="mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500">Financial Health</p>
+      <div className="mb-6 rounded-2xl border border-zinc-200/80 bg-white/90 p-4 shadow-sm dark:border-zinc-800/50 dark:bg-zinc-900/60">
+        <p className="mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Financial Health</p>
         <div className="flex flex-col items-center">
           <SemiGauge score={data.totalScore} />
           <div className="-mt-3 flex flex-col items-center">
             <div className="flex items-baseline gap-1">
               <span className={`text-3xl font-bold ${scoreTextColor}`}>{displayScore}</span>
-              <span className="text-sm text-zinc-500">/100</span>
+              <span className="text-sm text-zinc-500 dark:text-zinc-400">/100</span>
             </div>
             <div className="mt-1 flex items-center gap-1.5">
               <ScoreIcon size={16} weight="bold" className={scoreTextColor} />
@@ -134,24 +134,24 @@ export function HealthScoreGauge({ compact = false }: { compact?: boolean }) {
             </div>
           </div>
         </div>
-        <div className="mt-4 flex gap-2 rounded-xl bg-zinc-800/50 px-3 py-2">
+        <div className="mt-4 flex gap-2 rounded-xl bg-zinc-100 px-3 py-2 dark:bg-zinc-800/50">
           <LightbulbFilament size={16} weight="duotone" className="mt-0.5 shrink-0 text-amber-400" />
-          <p className="text-xs text-zinc-400">{data.suggestion}</p>
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">{data.suggestion}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mb-6 rounded-2xl border border-zinc-800/50 bg-zinc-900/50 p-5">
-      <p className="mb-2 text-sm font-semibold text-zinc-300">Financial Health Score</p>
+    <div className="mb-6 rounded-2xl border border-zinc-200/80 bg-white/90 p-5 shadow-sm dark:border-zinc-800/50 dark:bg-zinc-900/50">
+      <p className="mb-2 text-sm font-semibold text-zinc-700 dark:text-zinc-300">Financial Health Score</p>
 
       <div className="flex flex-col items-center -mb-2">
         <SemiGauge score={data.totalScore} />
         <div className="-mt-4 flex flex-col items-center">
           <div className="flex items-baseline gap-1">
             <span className={`text-5xl font-bold ${scoreTextColor}`}>{displayScore}</span>
-            <span className="text-base text-zinc-500">/100</span>
+            <span className="text-base text-zinc-500 dark:text-zinc-400">/100</span>
           </div>
           <div className="mt-1 flex items-center gap-1.5">
             <ScoreIcon size={16} weight="bold" className={scoreTextColor} />
@@ -171,9 +171,9 @@ export function HealthScoreGauge({ compact = false }: { compact?: boolean }) {
         ))}
       </div>
 
-      <div className="mt-4 flex gap-2 rounded-xl bg-zinc-800/50 px-3 py-2.5">
+      <div className="mt-4 flex gap-2 rounded-xl bg-zinc-100 px-3 py-2.5 dark:bg-zinc-800/50">
         <LightbulbFilament size={16} weight="duotone" className="mt-0.5 shrink-0 text-amber-400" />
-        <p className="text-xs leading-relaxed text-zinc-400">{data.suggestion}</p>
+        <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{data.suggestion}</p>
       </div>
     </div>
   );

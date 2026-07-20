@@ -9,7 +9,7 @@ interface NumericKeypadProps {
   disabled?: boolean;
 }
 
-const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"];
+const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "BACKSPACE"];
 
 export function NumericKeypad({
   onDigit,
@@ -20,20 +20,20 @@ export function NumericKeypad({
 }: NumericKeypadProps) {
   const handleKey = (key: string) => {
     if (disabled) return;
-    if (key === "⌫") {
+    if (key === "BACKSPACE") {
       onDelete();
     } else if (key === "") {
-      // empty slot — no action
+      return;
     } else {
       onDigit(key);
     }
   };
 
   return (
-    <div className="grid grid-cols-3 gap-3 w-full max-w-xs mx-auto select-none">
+    <div className="mx-auto grid w-full max-w-xs select-none grid-cols-3 gap-3">
       {KEYS.map((key, i) => {
         const isEmpty = key === "";
-        const isDelete = key === "⌫";
+        const isDelete = key === "BACKSPACE";
 
         return (
           <motion.button
@@ -44,13 +44,12 @@ export function NumericKeypad({
             disabled={isEmpty || disabled}
             aria-label={isDelete ? "Delete" : key || undefined}
             className={[
-              "h-16 rounded-2xl flex items-center justify-center text-xl font-semibold",
-              "transition-colors duration-150",
+              "flex h-16 items-center justify-center rounded-2xl text-xl font-semibold transition-colors duration-150",
               isEmpty
                 ? "pointer-events-none"
                 : isDelete
-                ? "bg-zinc-800 hover:bg-zinc-700 text-zinc-300 active:bg-zinc-600"
-                : "bg-zinc-800 hover:bg-zinc-700 text-white active:bg-zinc-600",
+                  ? "bg-zinc-100 text-zinc-500 hover:bg-zinc-200 active:bg-zinc-300 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:active:bg-zinc-600"
+                  : "bg-zinc-100 text-zinc-900 hover:bg-zinc-200 active:bg-zinc-300 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700 dark:active:bg-zinc-600",
               disabled ? "opacity-40" : "",
             ].join(" ")}
           >
@@ -59,13 +58,12 @@ export function NumericKeypad({
         );
       })}
 
-      {/* Confirm button spans full row below if provided */}
       {onConfirm && (
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={onConfirm}
           disabled={disabled}
-          className="col-span-3 h-12 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-semibold text-base transition-colors duration-150 mt-1 disabled:opacity-40"
+          className="col-span-3 mt-1 h-12 rounded-2xl bg-emerald-500 text-base font-semibold text-white transition-colors duration-150 hover:bg-emerald-400 disabled:opacity-40"
         >
           {confirmLabel}
         </motion.button>

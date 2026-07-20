@@ -75,15 +75,15 @@ export function ReminderBanners() {
               initial={{ opacity: 0, x: -20, height: 0, marginBottom: 0 }}
               animate={{ opacity: 1, x: 0, height: "auto", marginBottom: 8 }}
               exit={{ opacity: 0, x: 20, height: 0, marginBottom: 0 }}
-              className={`bg-zinc-900 border-y border-r border-zinc-800 rounded-lg p-3 flex items-center justify-between border-l-4 ${BORDER_COLORS[reminder.severity]}`}
+              className={`flex items-center justify-between rounded-lg border-y border-r border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 border-l-4 ${BORDER_COLORS[reminder.severity]}`}
             >
               <div className="flex items-center gap-3 overflow-hidden">
                 <Icon size={20} weight="duotone" className={`shrink-0 ${ICON_COLORS[reminder.severity]}`} />
-                <span className="text-sm font-medium text-white truncate">{reminder.message}</span>
+                <span className="truncate text-sm font-medium text-zinc-800 dark:text-white">{reminder.message}</span>
               </div>
               <button
                 onClick={() => dismissReminder(reminder.id)}
-                className="text-zinc-500 hover:text-zinc-300 p-1 shrink-0"
+                className="shrink-0 p-1 text-zinc-500 transition-colors hover:text-zinc-700 dark:hover:text-zinc-300"
               >
                 <X size={16} weight="bold" />
               </button>

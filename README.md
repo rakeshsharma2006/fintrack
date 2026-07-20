@@ -194,4 +194,4 @@ Add member names here later.
 
 ## License
 
-Add a license if you want one for the repo.
+MIT License — see [LICENSE](LICENSE) file for details.
