@@ -8,6 +8,7 @@ import { BlurAmount } from "../components/ui/BlurAmount";
 import { Skeleton } from "../components/ui/Skeleton";
 import { transactionService } from "../services/transactionService";
 import type { Transaction } from "../types";
+import { getTransactionAmountDisplay } from "../lib/transactionDisplay";
 
 // Helper for grouping
 function getDateSection(timestamp: number) {
@@ -135,18 +136,36 @@ export function HistoryPage() {
           )}
         </div>
 
+        <div className="mt-3 flex w-full rounded-full bg-zinc-100 p-1 dark:bg-zinc-900">
+          {[
+            { label: "All", value: "All" },
+            { label: "Income", value: "INCOME" },
+            { label: "Expense", value: "EXPENSE" },
+          ].map((option) => {
+            const isActive = typeFilter === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setTypeFilter(option.value as "All" | "INCOME" | "EXPENSE")}
+                className={`flex-1 rounded-full px-3 py-2 text-xs font-semibold transition-colors ${
+                  isActive
+                    ? option.value === "INCOME"
+                      ? "bg-emerald-500/15 text-emerald-500"
+                      : option.value === "EXPENSE"
+                        ? "bg-red-500/15 text-red-500"
+                        : "bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-white"
+                    : "text-zinc-500"
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Filter Chips */}
-        <div className="flex gap-2 mt-3 overflow-x-auto pb-2 scrollbar-hide text-xs whitespace-nowrap">
-          <select 
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value as any)}
-            className="appearance-none rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-zinc-900 outline-none dark:border-zinc-800 dark:bg-zinc-800 dark:text-white"
-          >
-            <option value="All">All Types</option>
-            <option value="EXPENSE">Expense</option>
-            <option value="INCOME">Income</option>
-          </select>
-          
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-2 text-xs whitespace-nowrap scrollbar-hide">
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
@@ -212,7 +231,10 @@ export function HistoryPage() {
                 </div>
                 <motion.div variants={container} initial="hidden" animate="show" className="space-y-2 mt-2">
                   <AnimatePresence mode="popLayout">
-                    {txns.map((tx) => (
+                    {txns.map((tx) => {
+                      const amountDisplay = getTransactionAmountDisplay(tx.type);
+
+                      return (
                       <motion.div
                         layout
                         variants={item}
@@ -244,14 +266,15 @@ export function HistoryPage() {
                           </div>
                           
                           <div className="text-right">
-                            <div className={`text-sm font-semibold ${tx.type === "INCOME" ? "text-emerald-400" : "text-zinc-900 dark:text-white"}`}>
-                              {tx.type === "INCOME" ? "+" : "-"}<BlurAmount value={tx.amount} currency={tx.currency_code} />
+                            <div className={`text-sm font-semibold ${amountDisplay.colorClass}`}>
+                              {amountDisplay.sign}<BlurAmount value={tx.amount} currency={tx.currency_code} />
                             </div>
                             <span className="text-[10px] text-zinc-500">{format(tx.timestamp, "h:mm a")}</span>
                           </div>
                         </motion.div>
                       </motion.div>
-                    ))}
+                      );
+                    })}
                   </AnimatePresence>
                 </motion.div>
               </div>

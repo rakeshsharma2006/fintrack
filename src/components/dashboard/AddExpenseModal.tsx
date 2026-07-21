@@ -7,6 +7,7 @@ import { db } from "../../lib/db";
 import { useExpenseDraftStore } from "../../store/expenseDraftStore";
 import { useVoiceInput } from "../../hooks/useVoiceInput";
 import { parseVoiceInput } from "../../services/voiceParseService";
+import type { PaymentMethod } from "../../types";
 
 interface AddExpenseModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ interface AddExpenseModalProps {
 
 const CATEGORIES = ["Food", "Travel", "Shopping", "Entertainment", "Utilities", "Health", "Other"];
 const CURRENCIES = ["INR", "USD", "EUR", "GBP"];
+const PAYMENT_METHODS: PaymentMethod[] = ["Cash", "Card", "UPI"];
 
 export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
   const { toast } = useToast();
@@ -24,8 +26,8 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
   const [type, setType] = useState<"INCOME" | "EXPENSE">("EXPENSE");
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [currency, setCurrency] = useState("INR");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash");
   const [notes, setNotes] = useState("");
-  const [showNotes, setShowNotes] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
   const { isListening, transcript, startListening, isVoiceSupported, setTranscript } = useVoiceInput();
@@ -60,8 +62,8 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
     }
 
     setDate(new Date().toISOString().split("T")[0]);
+    setPaymentMethod("Cash");
     setNotes("");
-    setShowNotes(false);
 
     const timer = window.setTimeout(() => {
       amountInputRef.current?.focus();
@@ -100,7 +102,8 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
         category,
         notes,
         currency,
-        timestamp
+        timestamp,
+        paymentMethod
       );
 
       setAmount("");
@@ -195,8 +198,10 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
                 type="button"
                 onClick={() => setType("EXPENSE")}
                 disabled={isSaving}
-                className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  type === "EXPENSE" ? "bg-red-500/20 text-red-400" : "text-zinc-400"
+                className={`flex-1 rounded-lg py-2.5 text-sm font-medium transition-colors ${
+                  type === "EXPENSE"
+                    ? "bg-red-500/20 text-red-500 ring-1 ring-red-500/20"
+                    : "text-zinc-400"
                 }`}
               >
                 Expense
@@ -205,8 +210,10 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
                 type="button"
                 onClick={() => setType("INCOME")}
                 disabled={isSaving}
-                className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  type === "INCOME" ? "bg-emerald-500/20 text-emerald-400" : "text-zinc-400"
+                className={`flex-1 rounded-lg py-2.5 text-sm font-medium transition-colors ${
+                  type === "INCOME"
+                    ? "bg-emerald-500/20 text-emerald-500 ring-1 ring-emerald-500/20"
+                    : "text-zinc-400"
                 }`}
               >
                 Income
@@ -239,24 +246,46 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
               </div>
             </div>
 
+            {/* Payment Method */}
+            <div className="space-y-1.5">
+              <label className="pl-1 text-xs font-medium uppercase tracking-wider text-zinc-500">
+                Payment Method
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {PAYMENT_METHODS.map((method) => {
+                  const isActive = paymentMethod === method;
+                  return (
+                    <button
+                      key={method}
+                      type="button"
+                      onClick={() => setPaymentMethod(method)}
+                      disabled={isSaving}
+                      className={`rounded-xl border px-3 py-3 text-sm font-medium transition-colors ${
+                        isActive
+                          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-500"
+                          : "border-zinc-200 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                      }`}
+                    >
+                      {method}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Notes */}
-            {!showNotes ? (
-              <button
-                type="button"
-                onClick={() => setShowNotes(true)}
-                className="w-fit text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-700 dark:hover:text-zinc-300"
-              >
-                + Add note
-              </button>
-            ) : (
-              <input
-                type="text"
+            <div className="space-y-1.5">
+              <label className="pl-1 text-xs font-medium uppercase tracking-wider text-zinc-500">
+                Notes
+              </label>
+              <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Optional note"
-                className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3.5 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                rows={3}
+                className="w-full resize-none rounded-xl border border-zinc-200 bg-white px-4 py-3.5 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
               />
-            )}
+            </div>
 
             {/* Submit */}
             <motion.button

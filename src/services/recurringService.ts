@@ -27,6 +27,7 @@ export async function markAsPaid(recurringId: string): Promise<void> {
     type: "EXPENSE",
     category: recurring.category,
     currency_code: "INR",
+    paymentMethod: "Cash",
     notes: `Recurring: ${recurring.name}`,
     timestamp: Date.now(),
     isRecurring: true,

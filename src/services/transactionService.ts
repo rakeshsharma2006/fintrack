@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 import { db } from "../lib/db";
-import type { Transaction, TransactionType } from "../types";
+import type { PaymentMethod, Transaction, TransactionType } from "../types";
 
 export const transactionService = {
   /**
@@ -12,7 +12,8 @@ export const transactionService = {
     category: string,
     notes: string = "",
     currency_code: string = "INR",
-    timestamp: number = Date.now()
+    timestamp: number = Date.now(),
+    paymentMethod: PaymentMethod = "Cash"
   ): Promise<string> {
     const newTransaction: Transaction = {
       id: uuidv4(),
@@ -20,6 +21,7 @@ export const transactionService = {
       type,
       category,
       currency_code,
+      paymentMethod,
       notes,
       timestamp,
       isRecurring: false,

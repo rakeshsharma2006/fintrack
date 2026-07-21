@@ -1,5 +1,6 @@
 // ─── Transaction ──────────────────────────────────────────────────────────────
 export type TransactionType = "INCOME" | "EXPENSE";
+export type PaymentMethod = "Cash" | "Card" | "UPI";
 
 export interface Transaction {
   id: string;
@@ -7,6 +8,7 @@ export interface Transaction {
   type: TransactionType;
   category: string;
   currency_code: string; // default "INR"
+  paymentMethod: PaymentMethod;
   notes: string;
   timestamp: number; // Unix ms
   isRecurring: boolean;

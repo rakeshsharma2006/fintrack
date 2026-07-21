@@ -1,10 +1,11 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { formatDistanceToNow } from "date-fns";
-import { TrendUp, TrendDown, Bank, Trash } from "@phosphor-icons/react";
+import { Bank, Trash } from "@phosphor-icons/react";
 import type { Transaction } from "../../types";
 import { BlurAmount } from "../ui/BlurAmount";
 import { transactionService } from "../../services/transactionService";
 import { CategoryIcon } from "../../lib/categoryConfig";
+import { getTransactionAmountDisplay } from "../../lib/transactionDisplay";
 
 interface TransactionListProps {
   transactions: Transaction[];
@@ -36,7 +37,11 @@ export function TransactionList({ transactions }: TransactionListProps) {
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="flex flex-col gap-3 pb-24">
       <AnimatePresence mode="popLayout">
-        {transactions.map((tx) => (
+        {transactions.map((tx) => {
+          const amountDisplay = getTransactionAmountDisplay(tx.type);
+          const AmountIcon = amountDisplay.Icon;
+
+          return (
           <motion.div
             layout
             key={tx.id}
@@ -74,16 +79,15 @@ export function TransactionList({ transactions }: TransactionListProps) {
                 </div>
               </div>
 
-              <div className={`flex items-center gap-1 font-semibold text-sm ${tx.type === "INCOME" ? "text-emerald-400" : "text-red-400"}`}>
-                {tx.type === "INCOME"
-                  ? <TrendUp size={15} weight="bold" />
-                  : <TrendDown size={15} weight="bold" />
-                }
+              <div className={`flex items-center gap-1 text-sm font-semibold ${amountDisplay.colorClass}`}>
+                <AmountIcon size={15} weight="bold" />
+                <span>{amountDisplay.sign}</span>
                 <BlurAmount value={tx.amount} currency={tx.currency_code} />
               </div>
             </motion.div>
           </motion.div>
-        ))}
+          );
+        })}
       </AnimatePresence>
     </motion.div>
   );

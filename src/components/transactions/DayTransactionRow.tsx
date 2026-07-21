@@ -1,14 +1,17 @@
 import { format } from "date-fns";
-import { TrendDown, TrendUp } from "@phosphor-icons/react";
 import type { Transaction } from "../../types";
 import { BlurAmount } from "../ui/BlurAmount";
 import { CategoryIcon } from "../../lib/categoryConfig";
+import { getTransactionAmountDisplay } from "../../lib/transactionDisplay";
 
 interface DayTransactionRowProps {
   transaction: Transaction;
 }
 
 export function DayTransactionRow({ transaction }: DayTransactionRowProps) {
+  const amountDisplay = getTransactionAmountDisplay(transaction.type);
+  const AmountIcon = amountDisplay.Icon;
+
   return (
     <div className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex min-w-0 items-center gap-3">
@@ -20,8 +23,9 @@ export function DayTransactionRow({ transaction }: DayTransactionRowProps) {
           </p>
         </div>
       </div>
-      <div className={`flex items-center gap-1 text-sm font-semibold ${transaction.type === "INCOME" ? "text-emerald-400" : "text-red-400"}`}>
-        {transaction.type === "INCOME" ? <TrendUp size={15} weight="bold" /> : <TrendDown size={15} weight="bold" />}
+      <div className={`flex items-center gap-1 text-sm font-semibold ${amountDisplay.colorClass}`}>
+        <AmountIcon size={15} weight="bold" />
+        <span>{amountDisplay.sign}</span>
         <BlurAmount value={transaction.amount} currency={transaction.currency_code} />
       </div>
     </div>

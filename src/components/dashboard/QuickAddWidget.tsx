@@ -58,7 +58,7 @@ export function QuickAddWidget() {
     if (!selectedCategory || !amount || isSaving) return;
     setIsSaving(true);
     try {
-      await transactionService.addTransaction(Number(amount), "EXPENSE", selectedCategory);
+      await transactionService.addTransaction(Number(amount), "EXPENSE", selectedCategory, "", "INR", Date.now(), "Cash");
       toast("Expense saved");
       handleClose();
     } catch {

@@ -51,6 +51,19 @@ export class FinanceDB extends Dexie {
     this.version(3).stores({
       splitBills: "id, date, settled, sync_status"
     });
+
+    this.version(4).stores({
+      transactions: "id, type, category, currency_code, timestamp, isRecurring, sync_status",
+      budgets: "id, category, start_date, end_date, sync_status",
+      wishlist: "id, status, sync_status",
+      recurring: "id, category, due_day, sync_status",
+      settings: "key",
+      splitBills: "id, date, settled, sync_status",
+    }).upgrade((tx) => {
+      return tx.table("transactions").toCollection().modify((item) => {
+        item.paymentMethod = item.paymentMethod ?? "Cash";
+      });
+    });
   }
 }
 

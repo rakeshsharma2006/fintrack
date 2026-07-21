@@ -227,6 +227,7 @@ export function Settings() {
         type: (Math.random() > 0.15 ? "EXPENSE" : "INCOME") as "EXPENSE" | "INCOME",
         category: categories[Math.floor(Math.random() * categories.length)],
         currency_code: "INR",
+        paymentMethod: "Cash" as const,
         notes: "",
         timestamp: now - Math.floor(Math.random() * 60) * 86400000,
         isRecurring: false,
@@ -370,13 +371,14 @@ export function Settings() {
   }
 
   function convertTransactionsToCSV(txns: Transaction[]) {
-    const headers = ["Date", "Type", "Category", "Amount", "Currency", "Notes"];
+    const headers = ["Date", "Type", "Category", "Amount", "Currency", "Payment Method", "Notes"];
     const rows = txns.map((tx) => [
       new Date(tx.timestamp).toLocaleDateString(),
       tx.type,
       tx.category,
       tx.amount,
       tx.currency_code,
+      tx.paymentMethod,
       tx.notes || "",
     ]);
     return [headers, ...rows].map((row) => row.map((value) => `"${value}"`).join(",")).join("\n");
@@ -401,7 +403,14 @@ export function Settings() {
       }
 
       await db.transaction("rw", db.transactions, db.budgets, db.wishlist, db.recurring, async () => {
-        if (data.transactions) await db.transactions.bulkPut(data.transactions);
+        if (data.transactions) {
+          await db.transactions.bulkPut(
+            data.transactions.map((tx: any) => ({
+              ...tx,
+              paymentMethod: tx.paymentMethod ?? "Cash",
+            })),
+          );
+        }
         if (data.budgets) await db.budgets.bulkPut(data.budgets);
         if (data.wishlist) await db.wishlist.bulkPut(data.wishlist);
         if (data.recurring) await db.recurring.bulkPut(data.recurring);

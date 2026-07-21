@@ -112,11 +112,13 @@ export function SplitBills() {
       amount: myShare,
       category,
       currency_code: "INR",
+      paymentMethod: "Cash",
       notes: `Split: ${title}`,
       timestamp: Date.now(),
       isRecurring: false,
       sync_status: "pending",
-      updated_at: Date.now()
+      updated_at: Date.now(),
+      is_deleted: false,
     });
 
     if (newSplit.settled) fireConfetti();
