@@ -7,6 +7,7 @@ import { db } from "../../lib/db";
 import { useExpenseDraftStore } from "../../store/expenseDraftStore";
 import { useVoiceInput } from "../../hooks/useVoiceInput";
 import { parseVoiceInput } from "../../services/voiceParseService";
+import { EXPENSE_CATEGORIES } from "../../lib/categoryConfig";
 import type { PaymentMethod } from "../../types";
 
 interface AddExpenseModalProps {
@@ -14,7 +15,6 @@ interface AddExpenseModalProps {
   onClose: () => void;
 }
 
-const CATEGORIES = ["Food", "Travel", "Shopping", "Entertainment", "Utilities", "Health", "Other"];
 const CURRENCIES = ["INR", "USD", "EUR", "GBP"];
 const PAYMENT_METHODS: PaymentMethod[] = ["Cash", "Card", "UPI"];
 
@@ -24,7 +24,7 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
   const { lastCategory, setLastCategory } = useExpenseDraftStore();
   const [amount, setAmount] = useState("");
   const [type, setType] = useState<"INCOME" | "EXPENSE">("EXPENSE");
-  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
   const [currency, setCurrency] = useState("INR");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash");
   const [notes, setNotes] = useState("");
@@ -231,7 +231,7 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full appearance-none rounded-xl border border-zinc-200 bg-white px-4 py-3.5 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                 >
-                  {CATEGORIES.map((cat) => (
+                  {EXPENSE_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
                       {cat}
                     </option>

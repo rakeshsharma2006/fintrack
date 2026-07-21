@@ -35,7 +35,7 @@ import {
 import { endOfMonth, startOfMonth } from "date-fns";
 import { db } from "../lib/db";
 import { hashPin } from "../lib/crypto";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { fullSync } from "../services/syncService";
 import { useReminderStore } from "../store/reminderStore";
 import { useSyncStore } from "../store/syncStore";
@@ -123,6 +123,10 @@ export function Settings() {
     db.settings.get("cloud_backup_enabled").then((setting) => {
       setCloudEnabled(setting?.value === "true");
     });
+    if (!isSupabaseConfigured || !supabase) {
+      setCurrentUser(null);
+      return;
+    }
     supabase.auth.getSession().then(({ data: { session } }) => {
       setCurrentUser(session?.user ?? null);
     });
@@ -166,6 +170,10 @@ export function Settings() {
   }
 
   const toggleCloudBackup = async () => {
+    if (!isSupabaseConfigured || !supabase) {
+      toast("Cloud backup is unavailable in this build because Supabase is not configured.", "warning");
+      return;
+    }
     if (!cloudEnabled && !currentUser) {
       setShowLoginForm(true);
       return;
@@ -177,6 +185,7 @@ export function Settings() {
   };
 
   const signInWithEmail = async () => {
+    if (!isSupabaseConfigured || !supabase) return;
     if (!loginEmail.trim()) return;
     setIsSendingLink(true);
     try {
@@ -191,12 +200,17 @@ export function Settings() {
   };
 
   const signOut = async () => {
+    if (!isSupabaseConfigured || !supabase) return;
     await supabase.auth.signOut();
     setCloudEnabled(false);
     await db.settings.put({ key: "cloud_backup_enabled", value: "false" });
   };
 
   const handleManualSync = async () => {
+    if (!isSupabaseConfigured) {
+      toast("Cloud sync is unavailable in this build because Supabase is not configured.", "warning");
+      return;
+    }
     setIsSyncing(true);
     try {
       await fullSync(true);
@@ -629,18 +643,27 @@ export function Settings() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-white">Enable Cloud Backup</p>
-              <p className="mt-0.5 text-xs text-zinc-500">Sync data to Supabase when online</p>
+              <p className="mt-0.5 text-xs text-zinc-500">
+                {isSupabaseConfigured
+                  ? "Sync data to Supabase when online"
+                  : "Unavailable - Supabase is not configured for this build"}
+              </p>
             </div>
             <MotionSwitch
-              checked={cloudEnabled}
+              checked={isSupabaseConfigured && cloudEnabled}
               onCheckedChange={() => {
                 void toggleCloudBackup();
               }}
               ariaLabel={cloudEnabled ? "Disable cloud backup" : "Enable cloud backup"}
+              disabled={!isSupabaseConfigured}
             />
           </div>
 
-          {showLoginForm && !currentUser && (
+          {!isSupabaseConfigured ? (
+            <div className="rounded-xl border border-dashed border-zinc-700 p-4 text-xs text-zinc-400">
+              Cloud Backup is not configured. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to enable login and sync.
+            </div>
+          ) : showLoginForm && !currentUser ? (
             <div className="space-y-3 rounded-xl bg-zinc-800 p-4">
               {!linkSent ? (
                 <>
@@ -678,7 +701,7 @@ export function Settings() {
                 </div>
               )}
             </div>
-          )}
+          ) : null}
 
           {currentUser && (
             <div className="space-y-3">
@@ -713,7 +736,7 @@ export function Settings() {
             </div>
           )}
 
-          {!currentUser && !showLoginForm && (
+          {isSupabaseConfigured && !currentUser && !showLoginForm && (
             <button
               onClick={() => setShowLoginForm(true)}
               className="flex w-full items-center justify-center gap-2 py-1 text-xs text-zinc-500 transition-colors hover:text-zinc-300"

@@ -1,5 +1,5 @@
 import { db } from "../lib/db";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { useSyncStore } from "../store/syncStore";
 
 const TABLES = ["transactions", "budgets", "wishlist", "recurring"] as const;
@@ -7,6 +7,7 @@ const TABLES = ["transactions", "budgets", "wishlist", "recurring"] as const;
 let lastSyncTime = 0;
 
 export async function pushChanges() {
+  if (!isSupabaseConfigured || !supabase) return;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
 
@@ -38,6 +39,7 @@ export async function pushChanges() {
 }
 
 export async function pullChanges() {
+  if (!isSupabaseConfigured || !supabase) return;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
 
@@ -67,7 +69,7 @@ export async function pullChanges() {
 }
 
 export async function fullSync(force = false) {
-  if (!navigator.onLine) return;
+  if (!navigator.onLine || !isSupabaseConfigured || !supabase) return;
   
   // Debounce 30 seconds unless forced
   const now = Date.now();

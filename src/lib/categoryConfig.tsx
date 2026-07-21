@@ -25,6 +25,16 @@ export interface CategoryConfig {
   Icon: React.ElementType;
 }
 
+export const EXPENSE_CATEGORIES = [
+  "Food",
+  "Travel",
+  "Shopping",
+  "Entertainment",
+  "Utilities",
+  "Health",
+  "Other",
+] as const;
+
 export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   Food: {
     color: "#f59e0b",
@@ -103,6 +113,12 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
     bgClass: "bg-orange-500/15",
     textClass: "text-orange-400",
     Icon: Lightning,
+  },
+  Other: {
+    color: "#71717a",
+    bgClass: "bg-zinc-500/15",
+    textClass: "text-zinc-400",
+    Icon: Question,
   },
 };
 

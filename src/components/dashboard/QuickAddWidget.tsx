@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Spinner, X, Microphone } from "@phosphor-icons/react";
+import { Plus, Spinner, X, Microphone, SquaresFour } from "@phosphor-icons/react";
 import { transactionService } from "../../services/transactionService";
 import { NumericKeypad } from "../pin/NumericKeypad";
-import { CategoryIcon, getCategoryConfig } from "../../lib/categoryConfig";
+import { CategoryIcon, EXPENSE_CATEGORIES, getCategoryConfig } from "../../lib/categoryConfig";
 import { useToast } from "../ui/ToastProvider";
 import { useVoiceInput } from "../../hooks/useVoiceInput";
 import { parseVoiceInput } from "../../services/voiceParseService";
@@ -16,6 +16,7 @@ export function QuickAddWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [topCategories, setTopCategories] = useState<string[]>(["Food", "Travel", "Shopping"]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [showAllCategories, setShowAllCategories] = useState(false);
   const [amount, setAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash");
   const [notes, setNotes] = useState("");
@@ -48,7 +49,12 @@ export function QuickAddWidget() {
 
   useEffect(() => {
     if (isOpen) {
-      transactionService.getTopExpenseCategories().then(setTopCategories);
+      transactionService.getTopExpenseCategories().then((categories) => {
+        const validCategories = categories.filter((category) =>
+          EXPENSE_CATEGORIES.includes(category as (typeof EXPENSE_CATEGORIES)[number]),
+        );
+        setTopCategories(validCategories.slice(0, 4));
+      });
     }
   }, [isOpen]);
 
@@ -56,6 +62,7 @@ export function QuickAddWidget() {
   const handleClose = () => {
     setIsOpen(false);
     setSelectedCategory(null);
+    setShowAllCategories(false);
     setAmount("");
     setPaymentMethod("Cash");
     setNotes("");
@@ -140,24 +147,70 @@ export function QuickAddWidget() {
               )}
 
               {!selectedCategory ? (
-                <div className="grid grid-cols-3 gap-3">
-                  {topCategories.map((cat) => {
-                    const config = getCategoryConfig(cat);
-                    return (
-                      <motion.button
-                        key={cat}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.96 }}
-                        onClick={() => setSelectedCategory(cat)}
-                        className="flex flex-col items-center gap-2.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 transition-colors hover:bg-zinc-100 dark:border-zinc-700/50 dark:bg-zinc-800/50 dark:hover:bg-zinc-800"
+                <div className="max-h-[60vh] overflow-y-auto pr-1">
+                  <div className="grid grid-cols-3 gap-3">
+                    {topCategories.map((cat) => {
+                      const config = getCategoryConfig(cat);
+                      return (
+                        <motion.button
+                          key={cat}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => setSelectedCategory(cat)}
+                          className="flex flex-col items-center gap-2.5 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 transition-colors hover:bg-zinc-100 dark:border-zinc-700/50 dark:bg-zinc-800/50 dark:hover:bg-zinc-800"
+                        >
+                          <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${config.bgClass}`}>
+                            <config.Icon size={24} weight="duotone" className={config.textClass} />
+                          </div>
+                          <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">{cat}</span>
+                        </motion.button>
+                      );
+                    })}
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.96 }}
+                      onClick={() => setShowAllCategories((value) => !value)}
+                      className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-dashed border-zinc-300 bg-white p-4 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/30 dark:hover:bg-zinc-800"
+                    >
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800">
+                        <SquaresFour size={24} weight="duotone" className="text-zinc-500 dark:text-zinc-300" />
+                      </div>
+                      <span className="text-center text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                        {showAllCategories ? "Hide categories" : "More categories"}
+                      </span>
+                    </motion.button>
+                  </div>
+
+                  <AnimatePresence initial={false}>
+                    {showAllCategories && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="overflow-hidden"
                       >
-                        <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${config.bgClass}`}>
-                          <config.Icon size={24} weight="duotone" className={config.textClass} />
+                        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                          {EXPENSE_CATEGORIES.map((cat) => {
+                            const config = getCategoryConfig(cat);
+                            return (
+                              <motion.button
+                                key={`all-${cat}`}
+                                whileHover={{ scale: 1.02 }}
+                                whileTap={{ scale: 0.96 }}
+                                onClick={() => setSelectedCategory(cat)}
+                                className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-left transition-colors hover:bg-zinc-100 dark:border-zinc-700/50 dark:bg-zinc-800/50 dark:hover:bg-zinc-800"
+                              >
+                                <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${config.bgClass}`}>
+                                  <config.Icon size={20} weight="duotone" className={config.textClass} />
+                                </div>
+                                <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{cat}</span>
+                              </motion.button>
+                            );
+                          })}
                         </div>
-                        <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">{cat}</span>
-                      </motion.button>
-                    );
-                  })}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               ) : (
                 <div className="flex flex-col items-center">

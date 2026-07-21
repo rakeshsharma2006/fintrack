@@ -12,7 +12,7 @@ import {
   Info,
   UserPlus
 } from "@phosphor-icons/react";
-import { supabase } from "../lib/supabase";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { useToast } from "../components/ui/ToastProvider";
 import type { SharedWallet, WalletMember, WalletTransaction } from "../types";
 import { format } from "date-fns";
@@ -52,6 +52,11 @@ export function SharedWallets() {
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      setCurrentUser(null);
+      setIsLoading(false);
+      return;
+    }
     supabase.auth.getSession().then(({ data: { session } }) => {
       setCurrentUser(session?.user ?? null);
       setIsLoading(false);
@@ -67,6 +72,7 @@ export function SharedWallets() {
   }, []);
 
   useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
     if (currentUser && !activeWallet) {
       fetchWallets();
     }
@@ -74,10 +80,12 @@ export function SharedWallets() {
   }, [currentUser, activeWallet]);
 
   useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
     if (activeWallet) {
+      const client = supabase;
       fetchWalletDetails(activeWallet.id);
 
-      const channel = supabase
+      const channel = client
         .channel(`wallet-${activeWallet.id}`)
         .on(
           "postgres_changes",
@@ -95,13 +103,14 @@ export function SharedWallets() {
         .subscribe();
 
       return () => {
-        supabase.removeChannel(channel);
+        client.removeChannel(channel);
       };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeWallet]);
 
   const fetchWallets = async () => {
+    if (!isSupabaseConfigured || !supabase || !currentUser) return;
     setIsFetchingWallets(true);
     try {
       const { data: memberData, error: memberError } = await supabase
@@ -134,6 +143,7 @@ export function SharedWallets() {
   };
 
   const fetchWalletDetails = async (walletId: string) => {
+    if (!isSupabaseConfigured || !supabase) return;
     try {
       const { data: txData, error: txError } = await supabase
         .from("wallet_transactions")
@@ -158,6 +168,7 @@ export function SharedWallets() {
   };
 
   const signInWithEmail = async () => {
+    if (!isSupabaseConfigured || !supabase) return;
     if (!loginEmail.trim()) return;
     setIsSendingLink(true);
     try {
@@ -173,6 +184,7 @@ export function SharedWallets() {
 
   const handleCreateWallet = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isSupabaseConfigured || !supabase) return;
     if (!newWalletName.trim() || !currentUser) return;
     setIsSubmitting(true);
     
@@ -213,6 +225,7 @@ export function SharedWallets() {
 
   const handleJoinWallet = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isSupabaseConfigured || !supabase) return;
     if (!inviteCodeInput.trim() || !currentUser) return;
     setIsSubmitting(true);
 
@@ -267,6 +280,7 @@ export function SharedWallets() {
 
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isSupabaseConfigured || !supabase) return;
     if (!amount || isNaN(Number(amount)) || !activeWallet || !currentUser) return;
     setIsSubmitting(true);
 
@@ -307,6 +321,26 @@ export function SharedWallets() {
     return (
       <div className="flex h-full items-center justify-center pt-20">
         <CircleNotch size={32} className="animate-spin text-emerald-500" />
+      </div>
+    );
+  }
+
+  if (!isSupabaseConfigured) {
+    return (
+      <div className="space-y-6 px-4 py-8">
+        <div className="flex flex-col items-center justify-center space-y-4 pt-10 text-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-500 dark:bg-zinc-900 dark:text-zinc-400">
+            <Wallet size={32} weight="duotone" />
+          </div>
+          <h2 className="text-xl font-bold text-zinc-900 dark:text-white">Shared Wallets</h2>
+          <p className="max-w-xs text-sm text-zinc-500">
+            Cloud features are not configured for this build. Add Supabase environment variables to enable shared wallets.
+          </p>
+        </div>
+
+        <div className="mx-auto max-w-sm rounded-2xl border border-dashed border-zinc-300 bg-white p-5 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+          This screen depends on Supabase auth and realtime tables. Local finance tracking features continue to work without it.
+        </div>
       </div>
     );
   }
