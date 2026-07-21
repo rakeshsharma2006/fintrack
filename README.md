@@ -190,7 +190,8 @@ Add your demo video link here.
 
 ## Team
 
-Add member names here later.
+-**Rakesh Sharma** – Development
+- **Swedha Thananzayan** – Testing & Demo
 
 ## License
 
