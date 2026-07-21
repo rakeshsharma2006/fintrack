@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Spinner, X, Microphone } from "@phosphor-icons/react";
 import { transactionService } from "../../services/transactionService";
@@ -7,6 +7,9 @@ import { CategoryIcon, getCategoryConfig } from "../../lib/categoryConfig";
 import { useToast } from "../ui/ToastProvider";
 import { useVoiceInput } from "../../hooks/useVoiceInput";
 import { parseVoiceInput } from "../../services/voiceParseService";
+import type { PaymentMethod } from "../../types";
+
+const PAYMENT_METHODS: PaymentMethod[] = ["Cash", "Card", "UPI"];
 
 export function QuickAddWidget() {
   const { toast } = useToast();
@@ -14,15 +17,18 @@ export function QuickAddWidget() {
   const [topCategories, setTopCategories] = useState<string[]>(["Food", "Travel", "Shopping"]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash");
+  const [notes, setNotes] = useState("");
+  const [showNotes, setShowNotes] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const { isListening, transcript, startListening, isVoiceSupported, setTranscript } = useVoiceInput();
 
   const handleVoice = () => {
     if (!isVoiceSupported) {
-      toast("Voice input requires Chrome or Edge browser");
+      toast("Voice input requires Chrome or Edge browser", "warning");
       return;
     }
-    startListening();
+    void startListening();
   };
 
   useEffect(() => {
@@ -51,6 +57,9 @@ export function QuickAddWidget() {
     setIsOpen(false);
     setSelectedCategory(null);
     setAmount("");
+    setPaymentMethod("Cash");
+    setNotes("");
+    setShowNotes(false);
     setTranscript("");
   };
 
@@ -58,7 +67,15 @@ export function QuickAddWidget() {
     if (!selectedCategory || !amount || isSaving) return;
     setIsSaving(true);
     try {
-      await transactionService.addTransaction(Number(amount), "EXPENSE", selectedCategory, "", "INR", Date.now(), "Cash");
+      await transactionService.addTransaction(
+        Number(amount),
+        "EXPENSE",
+        selectedCategory,
+        notes,
+        "INR",
+        Date.now(),
+        paymentMethod,
+      );
       toast("Expense saved");
       handleClose();
     } catch {
@@ -162,7 +179,29 @@ export function QuickAddWidget() {
                       <Microphone size={24} weight={isListening ? "fill" : "regular"} />
                     </motion.button>
                   </div>
+
                   {isListening && <div className="mb-2 text-xs font-medium text-red-500">Listening...</div>}
+
+                  <div className="mb-3 flex w-full max-w-[280px] flex-wrap justify-center gap-2">
+                    {PAYMENT_METHODS.map((method) => {
+                      const isActive = paymentMethod === method;
+                      return (
+                        <button
+                          key={method}
+                          type="button"
+                          onClick={() => setPaymentMethod(method)}
+                          className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
+                            isActive
+                              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-500"
+                              : "border-zinc-200 bg-white text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                          }`}
+                        >
+                          {method}
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   <div className="w-full max-w-[280px]">
                     <NumericKeypad
                       onDigit={(val) => {
@@ -171,6 +210,27 @@ export function QuickAddWidget() {
                       onDelete={() => setAmount((prev) => prev.slice(0, -1))}
                     />
                   </div>
+
+                  <div className="mt-3 w-full max-w-[280px]">
+                    {!showNotes ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowNotes(true)}
+                        className="text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-700 dark:hover:text-zinc-300"
+                      >
+                        + Add note
+                      </button>
+                    ) : (
+                      <input
+                        type="text"
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        placeholder="Optional note"
+                        className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
+                      />
+                    )}
+                  </div>
+
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
