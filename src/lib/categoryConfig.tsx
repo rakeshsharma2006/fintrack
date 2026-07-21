@@ -35,6 +35,15 @@ export const EXPENSE_CATEGORIES = [
   "Other",
 ] as const;
 
+export const INCOME_CATEGORIES = [
+  "Salary",
+  "Freelance",
+  "Gift",
+  "Interest",
+  "Investment",
+  "Other",
+] as const;
+
 export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   Food: {
     color: "#f59e0b",
@@ -113,6 +122,36 @@ export const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
     bgClass: "bg-orange-500/15",
     textClass: "text-orange-400",
     Icon: Lightning,
+  },
+  Salary: {
+    color: "#10b981",
+    bgClass: "bg-emerald-500/15",
+    textClass: "text-emerald-400",
+    Icon: Briefcase,
+  },
+  Freelance: {
+    color: "#6366f1",
+    bgClass: "bg-indigo-500/15",
+    textClass: "text-indigo-400",
+    Icon: Briefcase,
+  },
+  Gift: {
+    color: "#ec4899",
+    bgClass: "bg-pink-500/15",
+    textClass: "text-pink-400",
+    Icon: Trophy,
+  },
+  Interest: {
+    color: "#14b8a6",
+    bgClass: "bg-teal-500/15",
+    textClass: "text-teal-400",
+    Icon: PiggyBank,
+  },
+  Investment: {
+    color: "#8b5cf6",
+    bgClass: "bg-violet-500/15",
+    textClass: "text-violet-400",
+    Icon: PiggyBank,
   },
   Other: {
     color: "#71717a",

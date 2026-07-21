@@ -7,7 +7,7 @@ import { db } from "../../lib/db";
 import { useExpenseDraftStore } from "../../store/expenseDraftStore";
 import { useVoiceInput } from "../../hooks/useVoiceInput";
 import { parseVoiceInput } from "../../services/voiceParseService";
-import { EXPENSE_CATEGORIES } from "../../lib/categoryConfig";
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../lib/categoryConfig";
 import type { PaymentMethod } from "../../types";
 
 interface AddExpenseModalProps {
@@ -25,12 +25,16 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
   const [amount, setAmount] = useState("");
   const [type, setType] = useState<"INCOME" | "EXPENSE">("EXPENSE");
   const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
+  const [customIncomeCategory, setCustomIncomeCategory] = useState("");
   const [currency, setCurrency] = useState("INR");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash");
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
   const { isListening, transcript, startListening, isVoiceSupported, setTranscript } = useVoiceInput();
+  const availableCategories = type === "INCOME" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const isCustomIncomeCategory = type === "INCOME" && category === "Other";
+  const finalCategory = isCustomIncomeCategory ? customIncomeCategory.trim() || "Other" : category;
 
   const handleVoice = () => {
     if (!isVoiceSupported) {
@@ -64,6 +68,7 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
     setDate(new Date().toISOString().split("T")[0]);
     setPaymentMethod("Cash");
     setNotes("");
+    setCustomIncomeCategory("");
 
     const timer = window.setTimeout(() => {
       amountInputRef.current?.focus();
@@ -87,6 +92,11 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
     return () => window.clearTimeout(timer);
   }, [isOpen, lastCategory]);
 
+  useEffect(() => {
+    setCategory(availableCategories[0]);
+    setCustomIncomeCategory("");
+  }, [type]);
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || isNaN(Number(amount)) || isSaving) return;
@@ -99,7 +109,7 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
       await transactionService.addTransaction(
         Number(amount),
         type,
-        category,
+        finalCategory,
         notes,
         currency,
         timestamp,
@@ -108,7 +118,7 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
 
       setAmount("");
       setNotes("");
-      setLastCategory(category);
+      setLastCategory(finalCategory);
       toast(type === "INCOME" ? "Income added" : "Transaction added");
       onClose();
     } catch {
@@ -231,7 +241,7 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full appearance-none rounded-xl border border-zinc-200 bg-white px-4 py-3.5 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                 >
-                  {EXPENSE_CATEGORIES.map((cat) => (
+                  {availableCategories.map((cat) => (
                     <option key={cat} value={cat}>
                       {cat}
                     </option>
@@ -244,6 +254,15 @@ export function AddExpenseModal({ isOpen, onClose }: AddExpenseModalProps) {
                   className="w-[148px] rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                 />
               </div>
+              {isCustomIncomeCategory && (
+                <input
+                  type="text"
+                  value={customIncomeCategory}
+                  onChange={(e) => setCustomIncomeCategory(e.target.value)}
+                  placeholder="Custom income category"
+                  className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3.5 text-zinc-900 outline-none focus:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                />
+              )}
             </div>
 
             {/* Payment Method */}
